@@ -5,7 +5,7 @@ export const plans = [
     title: 'Breakfast Plan',
     deliveryTime: '7:00 AM – 9:00 AM',
     shortDescription: 'High-protein, energy-dense morning meals delivered hot to kickstart your metabolism.',
-    description: 'Our breakfast plan is crafted by clinical nutritionists to fuel your day without heavy sluggishness. Delivered fresh between 7:00 AM – 9:00 AM throughout Kottayam.',
+    description: 'Our breakfast plan is crafted by clinical nutritionists to fuel your day without heavy sluggishness. Delivered fresh between 7:00 AM – 9:00 AM throughout Pala.',
     image: 'https://images.unsplash.com/photo-1525351484163-7529414344d8?w=600&h=400&fit=crop',
     heroImage: 'https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?w=1200&h=600&fit=crop',
     benefits: [
@@ -46,7 +46,7 @@ export const plans = [
     title: 'Lunch Plan',
     deliveryTime: '11:30 AM – 2:30 PM',
     shortDescription: 'Balanced office-friendly protein bowls & salads delivered fresh to keep energy high.',
-    description: 'Power through productive afternoons without post-lunch crashes. Perfectly portioned lean proteins, complex grains, and fresh fiber delivered right to your office or doorstep in Kottayam.',
+    description: 'Power through productive afternoons without post-lunch crashes. Perfectly portioned lean proteins, complex grains, and fresh fiber delivered right to your office or doorstep in Pala.',
     image: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600&h=400&fit=crop',
     heroImage: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=1200&h=600&fit=crop',
     benefits: [
@@ -62,7 +62,7 @@ export const plans = [
       '6 wholesome lunches per week (Mon–Sat)',
       'Rotating: Grilled Chicken, Palak Paneer, Millet Noodles, Fish Boxes',
       'Crisp farm-to-table garden salads & probiotic raita',
-      'Free doorstep delivery across Kottayam',
+      'Free doorstep delivery across Pala',
     ],
     sampleMenu: [
       { day: 'Monday', meal: 'Grilled Chicken & Vegetable Millet Noodles', calories: 520, protein: '40g' },
@@ -167,7 +167,7 @@ export const features = [
   {
     icon: '🚚',
     title: 'Daily Doorstep Delivery',
-    description: 'Hot, fresh meals delivered straight to your door across Kottayam within dedicated morning, afternoon, and evening windows.',
+    description: 'Hot, fresh meals delivered straight to your door across Pala within dedicated morning, afternoon, and evening windows.',
   },
   {
     icon: '🎯',
@@ -198,7 +198,7 @@ export const howItWorksSteps = [
   {
     step: 4,
     title: 'Delivered Fresh to Your Door',
-    description: 'Enjoy delicious, calorie-conscious meals at home or office in Kottayam. No grocery trips, no meal prep stress.',
+    description: 'Enjoy delicious, calorie-conscious meals at home or office in Pala. No grocery trips, no meal prep stress.',
     icon: '🏠',
   },
 ];

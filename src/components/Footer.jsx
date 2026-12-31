@@ -1,151 +1,210 @@
-import { Link } from "react-router-dom";
-import { contactInfo } from "../data/siteData";
-import logoImg from "../assets/logo.jpg";
+import { Link } from 'react-router-dom';
+import { useData } from '../context/DataContext';
+import EditableText from './EditableText';
+import logoImg from '../assets/logo.jpg';
 
-const Footer = () => {
-  const cleanPhone = (contactInfo.phone || '+919072743223').replace(/\s+/g, '');
+export default function Footer() {
+  const {
+    brand,
+    contactInfo,
+    footerContent,
+    editMode,
+    updateContentField,
+  } = useData();
+
+  const cleanPhone = (contactInfo.phone || '+917559903413').replace(/\s+/g, '');
+  const logoSrc = brand.logoUrl?.trim() || logoImg;
+  const navLinks = Array.isArray(footerContent?.navLinks) ? footerContent.navLinks : [];
+  const deliveryWindows = Array.isArray(footerContent?.deliveryWindows)
+    ? footerContent.deliveryWindows
+    : [];
 
   return (
-    <footer className="bg-primary-dark text-paper border-t border-rule-2">
-      {/* Main Footer Content */}
-      <div className="max-w-7xl mx-auto px-6 py-12 md:py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
-          {/* Column 1: Brand */}
-          <div>
-            <Link to="/" className="flex items-center gap-2.5 mb-3.5" aria-label="FitFuel Nutrition">
-              <img
-                src={logoImg}
-                alt="FitFuel Nutrition Logo"
-                className="h-9 w-9 object-cover rounded-control border border-paper/20 shadow-xs"
+    <footer data-font-section="footer" className="bg-board text-board-type">
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 pt-16 pb-10 md:pt-20 md:pb-12">
+        {/* Mast wordmark */}
+        <div className="border-b border-board-type/15 pb-10 mb-10 flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+          <Link
+            to="/"
+            onClick={(e) => {
+              if (editMode) e.preventDefault();
+            }}
+            className="flex items-center gap-4"
+            aria-label={`${brand.name || 'FitFuel Nutrition'} Home`}
+          >
+            <img
+              src={logoSrc}
+              alt={brand.name || 'FitFuel Nutrition'}
+              className="h-12 w-12 object-cover rounded-[8px]"
+              width="48"
+              height="48"
+            />
+            <span className="font-display font-semibold text-3xl sm:text-5xl tracking-tight text-board-type leading-none">
+              <EditableText
+                label="Brand Full Name"
+                value={brand.name || 'FitFuel Nutrition'}
+                onSave={(val) => updateContentField('brand', 'name', val)}
               />
-              <div>
-                <span className="text-xl font-display font-semibold tracking-tight text-paper block leading-none">
-                  FitFuel
-                </span>
-                <span className="text-2xs font-medium text-paper-2 block">
-                  Nutrition · Kottayam
-                </span>
-              </div>
-            </Link>
-            <p className="text-paper-2 text-xs leading-relaxed max-w-sm">
-              More than meals, your wellness partner. Fresh, nutritionist-designed meals delivered daily across Kottayam.
-            </p>
-          </div>
+            </span>
+          </Link>
+          <p className="text-sm text-board-type/75 max-w-xs leading-relaxed">
+            <EditableText
+              label="Footer Tagline"
+              value={footerContent?.tagline}
+              multiline
+              onSave={(val) => updateContentField('footer', 'tagline', val)}
+            />
+          </p>
+        </div>
 
-          {/* Column 2: Quick Links */}
+        {/* Clean index columns */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10">
           <div>
-            <h3 className="text-xs font-semibold text-paper mb-3">Quick navigation</h3>
-            <ul className="space-y-1.5 text-xs text-paper-2">
-              {[
-                { label: "Home", to: "/" },
-                { label: "Daily fresh menu", to: "/menu" },
-                { label: "Subscription plans", to: "/plans" },
-                { label: "Design custom plan", to: "/custom-plan" },
-                { label: "How it works", to: "/how-it-works" },
-                { label: "About us", to: "/about" },
-                { label: "Contact us", to: "/contact" },
-              ].map(({ label, to }) => (
-                <li key={label}>
+            <h3 className="text-sm font-medium text-board-type/60 mb-4">
+              <EditableText
+                label="Footer Navigation Heading"
+                value={footerContent?.navHeading || 'Navigation'}
+                onSave={(val) => updateContentField('footer', 'navHeading', val)}
+              />
+            </h3>
+            <ul className="space-y-2 text-sm">
+              {navLinks.map((item, idx) => (
+                <li key={`${item.to}-${idx}`} className="flex items-center gap-2">
                   <Link
-                    to={to}
-                    className="hover:text-accent-2 transition-colors duration-150 inline-block py-0.5"
+                    to={item.to}
+                    className="text-board-type/85 hover:text-board-type transition-colors"
                   >
-                    {label}
+                    {item.label}
                   </Link>
+                  {editMode && (
+                    <EditableText
+                      label={`Footer Link ${idx + 1} Label`}
+                      value={item.label}
+                      onSave={(val) =>
+                        updateContentField('footer', ['navLinks', idx, 'label'], val)
+                      }
+                    >
+                      <span
+                        className="inline-flex items-center justify-center w-4 h-4 rounded-pill bg-board-type/15 text-board-type hover:bg-warm hover:text-obsidian text-[9px] font-bold transition-colors"
+                        title={`Rename "${item.label}"`}
+                      >
+                        ✎
+                      </span>
+                    </EditableText>
+                  )}
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* Column 3: Contact Info */}
           <div>
-            <h3 className="text-xs font-semibold text-paper mb-3">Direct contact</h3>
-            <ul className="space-y-2.5 text-xs text-paper-2">
-              <li className="flex items-start gap-2.5">
-                <svg
-                  className="w-4 h-4 mt-0.5 shrink-0 text-accent-2"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                  aria-hidden="true"
+            <h3 className="text-sm font-medium text-board-type/60 mb-4">
+              <EditableText
+                label="Footer Contact Heading"
+                value={footerContent?.contactHeading || 'Contact'}
+                onSave={(val) => updateContentField('footer', 'contactHeading', val)}
+              />
+            </h3>
+            <ul className="space-y-2.5 text-sm text-board-type/85">
+              <li>
+                <a
+                  href={`tel:${cleanPhone}`}
+                  onClick={(e) => {
+                    if (editMode) e.preventDefault();
+                  }}
+                  className="fig-mono hover:text-board-type transition-colors"
                 >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
+                  <EditableText
+                    label="Phone Number"
+                    value={contactInfo.phone}
+                    onSave={(val) => updateContentField('contact', 'phone', val)}
                   />
-                </svg>
-                <a href={`tel:${cleanPhone}`} className="hover:text-paper transition-colors">
-                  {contactInfo.phone}
                 </a>
               </li>
-              <li className="flex items-start gap-2.5">
-                <svg
-                  className="w-4 h-4 mt-0.5 shrink-0 text-accent-2"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                  aria-hidden="true"
+              <li>
+                <a
+                  href={`mailto:${contactInfo.email}`}
+                  onClick={(e) => {
+                    if (editMode) e.preventDefault();
+                  }}
+                  className="hover:text-board-type transition-colors break-all"
                 >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                  <EditableText
+                    label="Email Address"
+                    value={contactInfo.email}
+                    onSave={(val) => updateContentField('contact', 'email', val)}
                   />
-                </svg>
-                <a href={`mailto:${contactInfo.email}`} className="hover:text-paper transition-colors break-all">
-                  {contactInfo.email}
                 </a>
               </li>
-              <li className="flex items-start gap-2.5">
-                <svg
-                  className="w-4 h-4 mt-0.5 shrink-0 text-accent-2"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                  aria-hidden="true"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
-                  />
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
-                  />
-                </svg>
-                <span>{contactInfo.address}</span>
+              <li className="text-board-type/70 max-w-xs leading-relaxed">
+                <EditableText
+                  label="Kitchen Address"
+                  value={contactInfo.address}
+                  multiline
+                  onSave={(val) => updateContentField('contact', 'address', val)}
+                />
               </li>
             </ul>
           </div>
 
-          {/* Column 4: Hours & Coverage */}
           <div>
-            <h3 className="text-xs font-semibold text-paper mb-3">Kitchen schedule</h3>
-            <p className="text-xs text-paper-2 leading-relaxed mb-3">
-              Delivery slots across Kottayam:
-            </p>
-            <div className="text-xs text-paper-2 space-y-1">
-              <p>Breakfast: 7:00 AM to 9:00 AM</p>
-              <p>Lunch: 11:30 AM to 2:30 PM</p>
-              <p>Dinner: 6:30 PM to 9:00 PM</p>
-            </div>
+            <h3 className="text-sm font-medium text-board-type/60 mb-4">
+              <EditableText
+                label="Footer Delivery Heading"
+                value={footerContent?.deliveryHeading || 'Delivery windows'}
+                onSave={(val) => updateContentField('footer', 'deliveryHeading', val)}
+              />
+            </h3>
+            <dl className="space-y-2 text-sm text-board-type/85">
+              {deliveryWindows.map((win, idx) => (
+                <div
+                  key={`${win.label}-${idx}`}
+                  className={`flex justify-between gap-4 ${
+                    idx < deliveryWindows.length - 1 ? 'border-b border-board-type/10 pb-2' : ''
+                  }`}
+                >
+                  <dt className="font-medium">
+                    <EditableText
+                      label={`Delivery Window ${idx + 1} Label`}
+                      value={win.label}
+                      onSave={(val) =>
+                        updateContentField('footer', ['deliveryWindows', idx, 'label'], val)
+                      }
+                    />
+                  </dt>
+                  <dd className="fig-mono text-board-type/70">
+                    <EditableText
+                      label={`Delivery Window ${idx + 1} Time`}
+                      value={win.time}
+                      onSave={(val) =>
+                        updateContentField('footer', ['deliveryWindows', idx, 'time'], val)
+                      }
+                    />
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </div>
 
-        {/* Bottom Line */}
-        <div className="border-t border-paper/15 mt-10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-paper-2">
-          <p>© 2026 FitFuel Nutrition, Kottayam.</p>
-          <p>Fresh daily nutrition with local organic ingredients.</p>
+        {/* Colophon line */}
+        <div className="border-t border-board-type/15 mt-12 pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-board-type/60">
+          <p>
+            <EditableText
+              label="Footer Copyright"
+              value={footerContent?.copyright}
+              onSave={(val) => updateContentField('footer', 'copyright', val)}
+            />
+          </p>
+          <p>
+            <EditableText
+              label="Footer Subtext"
+              value={footerContent?.subtext}
+              onSave={(val) => updateContentField('footer', 'subtext', val)}
+            />
+          </p>
         </div>
       </div>
     </footer>
   );
-};
-
-export default Footer;
+}

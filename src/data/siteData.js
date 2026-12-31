@@ -3,7 +3,7 @@ export const brand = {
   shortName: 'FitFuel',
   tagline: 'More than meals, your wellness partner',
   logo: '/logo.jpg',
-  location: 'Kottayam, Kerala',
+  location: 'Pala, Kerala',
 };
 
 export const team = [
@@ -29,7 +29,7 @@ export const testimonials = [
   {
     id: 1,
     name: 'Priya Nair',
-    location: 'Kottayam',
+    location: 'Pala',
     text: 'FitFuel Nutrition simplified my daily diet. The meals are fresh, portioned, and genuinely delicious every day.',
     rating: 5,
     initials: 'PN',
@@ -37,15 +37,15 @@ export const testimonials = [
   {
     id: 2,
     name: 'Rahul Thomas',
-    location: 'Kottayam',
-    text: 'For a busy work schedule, this service is invaluable. Fresh balanced meals delivered directly to my desk in Kottayam.',
+    location: 'Pala',
+    text: 'For a busy work schedule, this service is invaluable. Fresh balanced meals delivered directly to my desk in Pala.',
     rating: 5,
     initials: 'RT',
   },
   {
     id: 3,
     name: 'Meera Joseph',
-    location: 'Kottayam',
+    location: 'Pala',
     text: 'The breakfast plan is our favorite. Knowing a warm, healthy meal is on its way takes the morning stress away.',
     rating: 5,
     initials: 'MJ',
@@ -53,7 +53,7 @@ export const testimonials = [
   {
     id: 4,
     name: 'Arun Kumar',
-    location: 'Kottayam',
+    location: 'Pala',
     text: 'Switching to the full day plan gave me sustained energy without heavy afternoon fatigue. Outstanding food quality.',
     rating: 5,
     initials: 'AK',
@@ -62,8 +62,8 @@ export const testimonials = [
 
 export const faqs = [
   {
-    question: 'What delivery windows do you offer in Kottayam?',
-    answer: 'We deliver breakfast between 7:00 AM and 9:00 AM, lunch between 11:30 AM and 2:30 PM, and dinner between 6:30 PM and 9:00 PM across Kottayam city and surrounding areas.',
+    question: 'What delivery windows do you offer in Pala?',
+    answer: 'We deliver breakfast between 7:00 AM and 9:00 AM, lunch between 11:30 AM and 2:30 PM, and dinner between 6:30 PM and 9:00 PM across Pala and surrounding areas.',
   },
   {
     question: 'Can I request a customized calorie or macro target?',
@@ -84,10 +84,10 @@ export const faqs = [
 ];
 
 export const contactInfo = {
-  phone: '+91 90727 43223',
+  phone: '+91 75599 03413',
   email: 'hello@fitfuelnutrition.com',
-  city: 'Kottayam, Kerala',
-  address: 'FitFuel Nutrition Cloud Kitchen, Near Medical College, Kottayam, Kerala 686008',
+  city: 'Pala, Kerala',
+  address: 'FitFuel Nutrition Cloud Kitchen, Main Road, Pala, Kerala 686575',
   whatsapp: '+919072743223',
   social: {
     facebook: 'https://facebook.com/fitfuelnutrition',

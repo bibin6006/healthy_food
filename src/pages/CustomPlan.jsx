@@ -1,10 +1,17 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useData } from '../context/DataContext';
-import { contactInfo } from '../data/siteData';
+import EditableText from '../components/EditableText';
 
 export default function CustomPlan() {
-  const { addInquiry } = useData();
+  const {
+    addInquiry,
+    contactInfo,
+    brand,
+    siteContent,
+    updateContentField,
+  } = useData();
+  const page = siteContent.customPlanPage || {};
 
   const [formData, setFormData] = useState({
     name: '',
@@ -59,12 +66,11 @@ export default function CustomPlan() {
     return nextErrors;
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const validationErrors = validate();
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
-      // Smooth scroll to top of form or first error
       const formEl = document.getElementById('custom-plan-form');
       if (formEl) {
         formEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -84,9 +90,8 @@ export default function CustomPlan() {
       ? formData.weight.trim()
       : `${formData.weight.trim()} kg`;
 
-    // Build the formatted WhatsApp message with all user-selected options
     const lines = [
-      '*FITFUEL NUTRITION: CUSTOM PLAN REQUEST*',
+      `*${(brand.name || 'FITFUEL NUTRITION').toUpperCase()}: CUSTOM PLAN REQUEST*`,
       '----------------------------------------',
       '*Customer Information:*',
       `• Name: ${formData.name.trim()}`,
@@ -101,62 +106,71 @@ export default function CustomPlan() {
       '*Additional Information / Requirements:*',
       formData.message.trim() ? `• ${formData.message.trim()}` : '• None provided',
       '----------------------------------------',
-      '_Submitted via FitFuel Nutrition Custom Plan Builder_',
+      `_Submitted via ${brand.name || 'FitFuel Nutrition'} Custom Plan Builder_`,
     ];
 
     const messageText = lines.join('\n');
     const cleanNumber = (contactInfo.whatsapp || '919072743223').replace(/[^0-9]/g, '');
     const waUrl = `https://api.whatsapp.com/send?phone=${cleanNumber}&text=${encodeURIComponent(messageText)}`;
 
-    // Persist to backup storage
-    try {
-      addInquiry({
-        type: 'custom_plan',
-        name: formData.name.trim(),
-        phone: contactInfo.phone,
-        age: formData.age,
-        height: cleanHeight,
-        weight: cleanWeight,
-        goal: finalGoal,
-        foodPreference: finalPreference,
-        message: formData.message.trim(),
-        targetCalories: 'Calculated upon review',
-      });
-    } catch (err) {
-      console.warn('Inquiry record note:', err);
-    }
+    // Save to Supabase database
+    await addInquiry({
+      type: 'custom_plan',
+      name: formData.name.trim(),
+      phone: contactInfo.phone || '',
+      age: formData.age,
+      height: cleanHeight,
+      weight: cleanWeight,
+      goal: finalGoal,
+      foodPreference: finalPreference,
+      message: formData.message.trim(),
+    });
 
     setRedirectUrl(waUrl);
     setIsSubmitted(true);
-
-    // Direct redirection - works reliably without being blocked by popup blockers
     window.location.href = waUrl;
   };
 
   return (
-    <div className="bg-paper min-h-screen py-12 md:py-16">
+    <div data-font-section="customPlan" className="bg-paper min-h-screen py-12 md:py-16">
       <div className="max-w-4xl mx-auto px-4 sm:px-6">
-        {/* Breadcrumb */}
         <nav className="flex items-center gap-2 text-sm text-muted mb-6" aria-label="Breadcrumb">
           <Link to="/" className="hover:text-primary transition-colors">Home</Link>
           <span aria-hidden="true">/</span>
-          <span className="text-ink font-medium">Custom Plan</span>
+          <span className="text-ink font-medium">
+            <EditableText
+              label="Custom Plan Breadcrumb"
+              value={page.breadcrumb}
+              onSave={(val) => updateContentField('customPlanPage', 'breadcrumb', val)}
+            />
+          </span>
         </nav>
 
-        {/* Page Header */}
         <div className="mb-10 text-center sm:text-left">
           <span className="inline-block text-xs font-semibold text-accent border border-rule-2 rounded-pill px-3 py-1 mb-3">
-            Nutritionist Consultation
+            <EditableText
+              label="Custom Plan Badge"
+              value={page.badge}
+              onSave={(val) => updateContentField('customPlanPage', 'badge', val)}
+            />
           </span>
           <h1 className="text-display-s sm:text-display font-display text-ink font-semibold leading-tight">
-            Design Your Custom Nutrition Plan
+            <EditableText
+              label="Custom Plan Title"
+              value={page.heroTitle}
+              onSave={(val) => updateContentField('customPlanPage', 'heroTitle', val)}
+            />
           </h1>
           <p className="lead text-muted mt-3">
-            Share your biometrics, target goals, and food preferences. We will tailor a personalized meal schedule and connect you directly with our nutritionist via WhatsApp.
+            <EditableText
+              label="Custom Plan Subtitle"
+              value={page.heroSubtitle}
+              multiline
+              onSave={(val) => updateContentField('customPlanPage', 'heroSubtitle', val)}
+            />
           </p>
         </div>
 
-        {/* Form Container */}
         <div className="bg-card rounded-card border border-rule p-6 sm:p-10 shadow-card">
           {isSubmitted ? (
             <div className="text-center py-10 space-y-4">
@@ -178,9 +192,6 @@ export default function CustomPlan() {
                   rel="noopener noreferrer"
                   className="inline-flex items-center justify-center gap-2 bg-whatsapp hover:bg-whatsapp-dark text-white font-medium text-sm px-6 py-3 rounded-pill transition-colors shadow-sm"
                 >
-                  <svg className="w-5 h-5 fill-current" viewBox="0 0 32 32" aria-hidden="true">
-                    <path d="M16.004 0h-.008C7.174 0 0 7.176 0 16c0 3.5 1.129 6.744 3.047 9.383L1.053 31.25l6.063-1.947A15.906 15.906 0 0 0 16.004 32C24.826 32 32 24.822 32 16S24.826 0 16.004 0zm9.32 22.602c-.393 1.107-1.941 2.027-3.186 2.295-.852.182-1.963.326-5.705-1.227-4.787-1.986-7.867-6.834-8.105-7.15-.228-.318-1.918-2.557-1.918-4.877s1.213-3.459 1.643-3.932c.43-.473.94-.592 1.254-.592.312 0 .627.004.9.016.29.014.678-.109.96.732.393 1.17.893 2.846.97 3.053.08.207.132.449.027.72-.107.275-.16.447-.318.689-.158.24-.332.537-.475.72-.158.203-.324.422-.14.828.186.406.826 1.363 1.773 2.209 1.219 1.088 2.246 1.424 2.564 1.584.318.158.504.131.689-.08.186-.213.799-.926 1.012-1.244.213-.318.426-.264.717-.158.293.107 1.854.875 2.172 1.033.318.158.53.24.607.369.08.131.08.762-.312 1.869z" />
-                  </svg>
                   <span>Open WhatsApp Message</span>
                 </a>
                 <button
@@ -196,26 +207,27 @@ export default function CustomPlan() {
             <form id="custom-plan-form" onSubmit={handleSubmit} className="space-y-8" noValidate>
               {Object.keys(errors).length > 0 && (
                 <div className="p-4 rounded-control bg-error/10 border border-error/30 text-error text-xs flex items-center gap-2.5">
-                  <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                    <circle cx="12" cy="12" r="10" />
-                    <line x1="12" y1="8" x2="12" y2="12" />
-                    <line x1="12" y1="16" x2="12.01" y2="16" />
-                  </svg>
                   <span>Please fill in the required fields marked in red to continue.</span>
                 </div>
               )}
 
-              {/* Section: Biometrics */}
               <div>
                 <h2 className="text-xl font-display font-semibold text-ink mb-1">
-                  1. Personal Details
+                  <EditableText
+                    label="Section 1 Title"
+                    value={page.section1Title}
+                    onSave={(val) => updateContentField('customPlanPage', 'section1Title', val)}
+                  />
                 </h2>
                 <p className="text-xs text-muted mb-5">
-                  Used by our nutritionist to evaluate baseline caloric requirements.
+                  <EditableText
+                    label="Section 1 Subtitle"
+                    value={page.section1Subtitle}
+                    onSave={(val) => updateContentField('customPlanPage', 'section1Subtitle', val)}
+                  />
                 </p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                  {/* Name */}
                   <div>
                     <label htmlFor="custom-name" className="block text-xs font-semibold text-ink mb-1.5">
                       Full Name <span className="text-error">*</span>
@@ -233,7 +245,6 @@ export default function CustomPlan() {
                     {errors.name && <p className="text-xs text-error mt-1">{errors.name}</p>}
                   </div>
 
-                  {/* Age */}
                   <div>
                     <label htmlFor="custom-age" className="block text-xs font-semibold text-ink mb-1.5">
                       Age (Years) <span className="text-error">*</span>
@@ -253,7 +264,6 @@ export default function CustomPlan() {
                     {errors.age && <p className="text-xs text-error mt-1">{errors.age}</p>}
                   </div>
 
-                  {/* Height */}
                   <div>
                     <label htmlFor="custom-height" className="block text-xs font-semibold text-ink mb-1.5">
                       Height <span className="text-error">*</span>
@@ -271,7 +281,6 @@ export default function CustomPlan() {
                     {errors.height && <p className="text-xs text-error mt-1">{errors.height}</p>}
                   </div>
 
-                  {/* Weight */}
                   <div>
                     <label htmlFor="custom-weight" className="block text-xs font-semibold text-ink mb-1.5">
                       Current Weight (kg) <span className="text-error">*</span>
@@ -294,13 +303,20 @@ export default function CustomPlan() {
                 </div>
               </div>
 
-              {/* Section: Primary Goal */}
               <div className="pt-6 border-t border-rule">
                 <h2 className="text-xl font-display font-semibold text-ink mb-1">
-                  2. Primary Health Goal
+                  <EditableText
+                    label="Section 2 Title"
+                    value={page.section2Title}
+                    onSave={(val) => updateContentField('customPlanPage', 'section2Title', val)}
+                  />
                 </h2>
                 <p className="text-xs text-muted mb-4">
-                  Select your primary fitness objective or enter a custom goal.
+                  <EditableText
+                    label="Section 2 Subtitle"
+                    value={page.section2Subtitle}
+                    onSave={(val) => updateContentField('customPlanPage', 'section2Subtitle', val)}
+                  />
                 </p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -351,13 +367,20 @@ export default function CustomPlan() {
                 )}
               </div>
 
-              {/* Section: Food Preferences */}
               <div className="pt-6 border-t border-rule">
                 <h2 className="text-xl font-display font-semibold text-ink mb-1">
-                  3. Food Preferences
+                  <EditableText
+                    label="Section 3 Title"
+                    value={page.section3Title}
+                    onSave={(val) => updateContentField('customPlanPage', 'section3Title', val)}
+                  />
                 </h2>
                 <p className="text-xs text-muted mb-4">
-                  Choose your dietary style or specify custom food requirements.
+                  <EditableText
+                    label="Section 3 Subtitle"
+                    value={page.section3Subtitle}
+                    onSave={(val) => updateContentField('customPlanPage', 'section3Subtitle', val)}
+                  />
                 </p>
 
                 <div className="flex flex-wrap gap-2.5">
@@ -401,13 +424,20 @@ export default function CustomPlan() {
                 )}
               </div>
 
-              {/* Section: Additional Message */}
               <div className="pt-6 border-t border-rule">
                 <h2 className="text-xl font-display font-semibold text-ink mb-1">
-                  4. Additional Information
+                  <EditableText
+                    label="Section 4 Title"
+                    value={page.section4Title}
+                    onSave={(val) => updateContentField('customPlanPage', 'section4Title', val)}
+                  />
                 </h2>
                 <p className="text-xs text-muted mb-3">
-                  Any special dietary instructions, delivery preferences, or medical notes for our chef.
+                  <EditableText
+                    label="Section 4 Subtitle"
+                    value={page.section4Subtitle}
+                    onSave={(val) => updateContentField('customPlanPage', 'section4Subtitle', val)}
+                  />
                 </p>
 
                 <textarea
@@ -415,24 +445,24 @@ export default function CustomPlan() {
                   rows={4}
                   value={formData.message}
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                  placeholder="e.g. I work at the Kottayam Medical College and prefer lunch delivered between 12:30 PM and 1:00 PM."
+                  placeholder="e.g. I work near Pala town and prefer lunch delivered between 12:30 PM and 1:00 PM."
                   className="w-full px-4 py-2.5 rounded-control border border-rule bg-paper text-base sm:text-sm text-ink focus:outline-none focus:ring-2 focus:ring-accent transition-colors resize-none"
                 />
               </div>
 
-              {/* Submit CTA */}
               <div className="pt-6 border-t border-rule flex flex-col sm:flex-row items-center justify-between gap-4">
                 <div className="text-xs text-muted text-center sm:text-left">
-                  <span>Direct submission to our nutritionist at Kottayam via WhatsApp.</span>
+                  <EditableText
+                    label="Form Footer Note"
+                    value={page.footerNote}
+                    onSave={(val) => updateContentField('customPlanPage', 'footerNote', val)}
+                  />
                 </div>
                 <button
                   type="submit"
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-accent hover:bg-primary-dark text-accent-ink font-medium text-sm px-8 py-3.5 rounded-pill transition-colors shadow-sm cursor-pointer"
                 >
-                  <span>Submit & Open WhatsApp</span>
-                  <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-                  </svg>
+                  <span>{page.submitLabel || 'Submit & Open WhatsApp'}</span>
                 </button>
               </div>
             </form>

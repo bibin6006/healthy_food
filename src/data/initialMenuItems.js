@@ -87,7 +87,7 @@ export const initialMenuItems = [
     carbs: '42g',
     fat: '14g',
     deliveryTime: '11:30 AM to 2:30 PM',
-    keyIngredients: 'A2 cow milk paneer, pureed Kottayam spinach, brown rice, roasted cumin, garlic, cold-pressed mustard oil',
+    keyIngredients: 'A2 cow milk paneer, pureed local spinach, brown rice, roasted cumin, garlic, cold-pressed mustard oil',
     healthBenefits: 'Dietary iron and calcium; slow-digesting casein protein maintains satiety throughout the afternoon.',
     image: 'https://images.unsplash.com/photo-1547592166-23ac45744acd?w=600&h=400&fit=crop',
     description: 'Fresh spinach sauce cooked with organic paneer cubes and served over steamed unpolished brown rice.',

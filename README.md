@@ -2,7 +2,7 @@
 # Healthy Food Cloud Kitchen
 
 > **"More than meals, your wellness partner."**  
-> A modern, responsive, multi-page healthy meal-delivery platform inspired by [Healthiqo](https://healthiqo.in/), operating in Kottayam, Kerala.
+> A modern, responsive, multi-page healthy meal-delivery platform inspired by [Healthiqo](https://healthiqo.in/), operating in Pala, Kerala.
 
 ---
 
@@ -28,7 +28,7 @@
   - LocalStorage persistence (`healthy_food_menu_items_v2`, `healthy_food_plans_v2`, `healthy_food_inquiries_v2`) with a "Reset Demo Data" option.
 - **Custom Plan Builder (`/custom-plan`)**:
   - Multi-step interactive assessment:
-    1. **Personal Information**: Name, WhatsApp phone, gender, age, height, current weight, target weight goal, delivery area in Kottayam.
+    1. **Personal Information**: Name, WhatsApp phone, gender, age, height, current weight, target weight goal, delivery area in Pala.
     2. **Goals & Lifestyle**: Weight Loss (deficit), Muscle Gain (high protein), PCOS/PCOD, Diabetic-friendly, Keto/Low-Carb, Dietary Preference (Veg, Non-Veg, Vegan, Eggetarian), Activity Level, Allergies.
     3. **Meals Needed & Duration**: Breakfast, Lunch, Dinner, Snack/Juice; 1 Week Trial, 1 Month, or 3 Months.
     4. **Smart Mifflin-St Jeor Engine**: Real-time calculation of BMR, daily target calories, protein target, carbs, and healthy fats.
@@ -68,7 +68,7 @@ healthy_food/
     │   ├── PlanDetail.jsx     # Individual plan detail pages (/break-fast-plan, etc.)
     │   ├── HowItWorks.jsx     # 4-step timeline & benefits
     │   ├── About.jsx          # Brand story, mission, and team
-    │   └── Contact.jsx        # Contact form & Kottayam Google map
+    │   └── Contact.jsx        # Contact form & Pala Google map
     └── components/
         ├── Navbar.jsx         # Sticky navigation with Custom Plan & Admin links
         ├── Footer.jsx         # Comprehensive footer with quick links

@@ -29,7 +29,7 @@ const TeamCard = (props) => {
 
       <div className="pt-4 mt-4 border-t border-rule/40 flex items-center gap-2">
         <span className="w-2 h-2 rounded-pill bg-accent" aria-hidden="true" />
-        <span className="text-xs text-muted">Kottayam Clinical Team</span>
+        <span className="text-xs text-muted">Pala Clinical Team</span>
       </div>
     </div>
   );

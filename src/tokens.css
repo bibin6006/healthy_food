@@ -6,49 +6,71 @@
   --text-xl: 1.35rem;
   --text-2xl: 1.75rem;
   --text-3xl: 2.25rem;
-  --text-display-s: clamp(2rem, 3.5vw + 0.5rem, 3.25rem);
-  --text-display: clamp(2.5rem, 4.5vw + 0.75rem, 4.25rem);
-  --text-section: clamp(1.85rem, 2.5vw + 0.5rem, 2.75rem);
-  --text-title: clamp(1.15rem, 0.75vw + 0.85rem, 1.5rem);
+  --text-display-s: clamp(2.15rem, 3.6vw + 0.5rem, 3.5rem);
+  --text-display: clamp(2.65rem, 4.8vw + 0.75rem, 4.75rem);
+  --text-section: clamp(1.9rem, 2.6vw + 0.5rem, 3rem);
+  --text-title: clamp(1.2rem, 0.75vw + 0.88rem, 1.55rem);
   --text-lead: clamp(1.05rem, 0.35vw + 0.95rem, 1.25rem);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --color-error: oklch(52% 0.19 27);
-  --color-success: oklch(50% 0.12 150);
-  --color-paper: oklch(96.5% 0.020 90);
-  --color-paper-2: oklch(93.5% 0.025 90);
-  --color-paper-3: oklch(89.5% 0.030 90);
-  --color-ink: oklch(22% 0.045 152);
-  --color-ink-2: oklch(34% 0.040 150);
-  --color-muted: oklch(48% 0.030 142);
-  --color-rule: oklch(85% 0.020 112);
-  --color-rule-2: oklch(70% 0.035 138);
-  --color-accent: oklch(46% 0.135 142);
-  --color-accent-2: oklch(86% 0.075 128);
-  --color-accent-ink: oklch(98% 0.010 95);
-  --color-primary: oklch(42% 0.130 144);
-  --color-primary-dark: oklch(28% 0.080 148);
-  --color-primary-light: oklch(58% 0.120 140);
-  --color-warm: oklch(70% 0.160 55);
-  --color-warm-dark: oklch(60% 0.180 48);
-  --color-whatsapp: oklch(67% 0.190 148);
-  --color-whatsapp-dark: oklch(58% 0.190 148);
-  --color-focus: oklch(46% 0.135 142);
-  --color-card: oklch(99% 0.005 90);
-  --color-card-ink: oklch(22% 0.045 152);
-  --font-display: "Vollkorn", ui-serif, Georgia, serif;
-  --font-body: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
-  --font-outlier: "Newsreader", ui-serif, Georgia, serif;
-  --radius-card: 16px;
-  --radius-control: 12px;
+  --color-error: #dc2626;
+  --color-success: #16a34a;
+  /* Vibrant Healthiqo-style fresh healthy food palette */
+  --color-paper: #fafbf8;
+  --color-paper-2: #edf7f0;
+  --color-paper-3: #d9f0e1;
+  --color-ink: #0f2418;
+  --color-ink-2: #2e4a38;
+  --color-muted: #526e5c;
+  --color-rule: #d5e6db;
+  --color-rule-2: #a9d1b6;
+  --color-accent: #0f7a37;
+  --color-accent-2: #86efac;
+  --color-accent-ink: #f8fff9;
+  --color-primary: #0f7a37;
+  --color-primary-dark: #0b3d24;
+  --color-primary-light: #22c55e;
+  --color-warm: #f59e0b;
+  --color-warm-dark: #d97706;
+  --color-citrus: #f59e0b;
+  --color-whatsapp: #16a34a;
+  --color-whatsapp-dark: #15803d;
+  --color-focus: #138a3e;
+  --color-card: #fcfefd;
+  --color-card-ink: #0f2418;
+  --color-cotton: #fcfefd;
+  --color-desk: #fafbf8;
+  --color-board: #0b3d24;
+  --color-board-type: #f3fbf5;
+  --color-paid: #138a3e;
+  --color-cyclorama: #d2d6ce;
+  --color-cyclorama-light: #eef6f0;
+  --color-cyclorama-edge: #c2c8be;
+  --color-obsidian: #0b3d24;
+  --font-display: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "General Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-outlier: "Geist Mono", ui-monospace, monospace;
+  --radius-card: 20px;
+  --radius-control: 14px;
+  --radius-stock: 16px;
   --radius-pill: 999px;
-  --shadow-card: 0 4px 20px -6px oklch(22% 0.045 152 / 0.08);
-  --shadow-elevated: 0 16px 36px -12px oklch(22% 0.045 152 / 0.14);
-  --tracking-display: -0.015em;
+  --shadow-card: 0 8px 28px -10px oklch(24% 0.075 150 / 0.12);
+  --shadow-elevated: 0 22px 48px -16px oklch(20% 0.08 150 / 0.22);
+  --shadow-cta: 0 10px 22px -8px oklch(45% 0.16 146 / 0.45);
+  --shadow-cta-hover: 0 14px 28px -10px oklch(32% 0.12 148 / 0.55);
+  --tracking-display: -0.03em;
 }
+
 :root {
   color-scheme: light;
+  --shade: 24% 0.07 150;
+  --lit: 100% 0.006 140;
+  --deep: 12% 0.05 150;
+  --edge-stock: inset 0 1px 0 oklch(var(--lit) / 0.9), 0 0 0 1px #d5e6db;
+  --cast-stock: 0 10px 24px -10px oklch(var(--shade) / 0.18);
+  --cast-stock-lift: 0 18px 36px -12px oklch(var(--shade) / 0.26);
+  --press-groove: inset 0 1px 3px oklch(var(--shade) / 0.14), 0 0 0 1px #d5e6db;
   --space-3xs: 2px;
   --space-2xs: 4px;
   --space-xs: 8px;
@@ -59,15 +81,15 @@
   --space-2xl: 64px;
   --space-3xl: 96px;
   --space-4xl: 144px;
-  --dur-micro: 120ms;
-  --dur-short: 200ms;
-  --dur-long: 380ms;
-  --container: 1240px;
+  --dur-micro: 140ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+  --container: 1320px;
   --gutter: 48px;
-  --gap-columns: 28px;
-  --section-gap-s: 72px;
-  --section-gap: 104px;
-  --section-gap-l: 136px;
+  --gap-columns: 32px;
+  --section-gap-s: 80px;
+  --section-gap: 112px;
+  --section-gap-l: 140px;
   --z-base: 1;
   --z-raised: 10;
   --z-dropdown: 100;
@@ -76,11 +98,26 @@
   --z-modal: 400;
   --z-toast: 500;
   --z-tooltip: 600;
-  --tint-moss: oklch(46% 0.135 142 / 0.08);
-  --tint-clay: oklch(70% 0.160 55 / 0.08);
   --rule-hair: 1px;
   --rule-bar: 2px;
   --display-weight: 600;
 }
-@media (max-width: 60rem) { :root { --gutter: 24px; --section-gap-s: 56px; --section-gap: 80px; --section-gap-l: 104px; } }
-@media (max-width: 40rem) { :root { --gutter: 16px; --section-gap-s: 44px; --section-gap: 60px; --section-gap-l: 80px; --gap-columns: 16px; } }
+
+@media (max-width: 60rem) {
+  :root {
+    --gutter: 24px;
+    --section-gap-s: 60px;
+    --section-gap: 80px;
+    --section-gap-l: 104px;
+  }
+}
+
+@media (max-width: 40rem) {
+  :root {
+    --gutter: 16px;
+    --section-gap-s: 44px;
+    --section-gap: 60px;
+    --section-gap-l: 80px;
+    --gap-columns: 16px;
+  }
+}

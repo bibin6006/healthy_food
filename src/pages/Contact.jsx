@@ -1,9 +1,20 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { contactInfo } from '../data/siteData';
-import SectionHeading from '../components/SectionHeading';
+import { useData } from '../context/DataContext';
+import EditableText from '../components/EditableText';
 
 export default function Contact() {
+  const {
+    contactInfo,
+    siteContent,
+    brand,
+    editMode,
+    addInquiry,
+    updateContentField,
+  } = useData();
+  const page = siteContent.contactPage || {};
+  const deliverySlots = Array.isArray(page.deliverySlots) ? page.deliverySlots : [];
+
   const [formData, setFormData] = useState({
     name: '',
     phone: '',
@@ -42,7 +53,7 @@ export default function Contact() {
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const validationErrors = validate();
     if (Object.keys(validationErrors).length > 0) {
@@ -51,17 +62,29 @@ export default function Contact() {
     }
 
     setIsSubmitting(true);
-    console.log('Healthy Food Cloud Kitchen - Contact Submission:', formData);
+    const res = await addInquiry({
+      type: 'contact',
+      name: formData.name.trim(),
+      phone: formData.phone.trim(),
+      email: formData.email.trim(),
+      message: formData.message.trim(),
+    });
+    setIsSubmitting(false);
 
-    setTimeout(() => {
-      setIsSubmitting(false);
-      setSubmitted(true);
-      setFormData({ name: '', phone: '', email: '', message: '' });
-    }, 400);
+    if (!res.ok) {
+      setErrors({ submit: res.error || 'Failed to send message. Please try again.' });
+      return;
+    }
+
+    setSubmitted(true);
+    setFormData({ name: '', phone: '', email: '', message: '' });
   };
 
+  const cleanPhone = (contactInfo.phone || '').replace(/\s+/g, '');
+  const cleanWa = (contactInfo.whatsapp || '').replace(/[^0-9]/g, '');
+
   return (
-    <div className="bg-paper text-ink">
+    <div data-font-section="contact" className="bg-paper text-ink">
       {/* Hero */}
       <section className="bg-card border-b border-rule py-16 text-center">
         <div className="container mx-auto px-4 max-w-4xl">
@@ -70,16 +93,35 @@ export default function Contact() {
               Home
             </Link>
             <span aria-hidden="true">/</span>
-            <span className="text-ink font-medium">Contact us</span>
+            <span className="text-ink font-medium">
+              <EditableText
+                label="Contact Breadcrumb"
+                value={page.breadcrumb}
+                onSave={(val) => updateContentField('contactPage', 'breadcrumb', val)}
+              />
+            </span>
           </nav>
           <span className="inline-block text-xs font-semibold text-accent border border-rule-2 rounded-pill px-3 py-1 mb-3">
-            Direct kitchen assistance
+            <EditableText
+              label="Contact Badge"
+              value={page.badge}
+              onSave={(val) => updateContentField('contactPage', 'badge', val)}
+            />
           </span>
-          <h1 className="text-display-s sm:text-display font-display font-semibold text-ink tracking-tight mb-3">
-            Get in Touch
+          <h1 className="text-display-s sm:text-display font-display font-semibold text-ink tracking-tight mb-3 mx-auto">
+            <EditableText
+              label="Contact Hero Title"
+              value={page.heroTitle}
+              onSave={(val) => updateContentField('contactPage', 'heroTitle', val)}
+            />
           </h1>
           <p className="lead text-muted max-w-2xl mx-auto">
-            Reach our Kottayam cloud kitchen team for dietary questions and meal subscriptions.
+            <EditableText
+              label="Contact Hero Subtitle"
+              value={page.heroSubtitle}
+              multiline
+              onSave={(val) => updateContentField('contactPage', 'heroSubtitle', val)}
+            />
           </p>
         </div>
       </section>
@@ -91,10 +133,19 @@ export default function Contact() {
             {/* Form */}
             <div className="lg:col-span-7 bg-card rounded-card p-6 sm:p-8 border border-rule">
               <h2 className="text-2xl font-display font-semibold text-ink mb-2">
-                Send our kitchen a message
+                <EditableText
+                  label="Form Heading"
+                  value={page.formHeading}
+                  onSave={(val) => updateContentField('contactPage', 'formHeading', val)}
+                />
               </h2>
               <p className="text-xs text-muted mb-6">
-                Fill out the form below. We usually reply within two hours during kitchen hours.
+                <EditableText
+                  label="Form Subtitle"
+                  value={page.formSubtitle}
+                  multiline
+                  onSave={(val) => updateContentField('contactPage', 'formSubtitle', val)}
+                />
               </p>
 
               {submitted && (
@@ -106,8 +157,14 @@ export default function Contact() {
                   </div>
                   <div>
                     <p className="font-semibold text-ink">Thank you for your enquiry</p>
-                    <p className="text-muted mt-0.5">Our nutritionist team in Kottayam will contact you shortly.</p>
+                    <p className="text-muted mt-0.5">Our nutritionist team in {brand.location || 'Pala'} will contact you shortly.</p>
                   </div>
+                </div>
+              )}
+
+              {errors.submit && (
+                <div className="mb-6 p-4 bg-error/10 rounded-control border border-error/30 text-xs text-error">
+                  {errors.submit}
                 </div>
               )}
 
@@ -141,7 +198,7 @@ export default function Contact() {
                       name="phone"
                       value={formData.phone}
                       onChange={handleChange}
-                      placeholder="e.g. 9072743223"
+                      placeholder="e.g. 7559903413"
                       className={`w-full px-3.5 py-2.5 rounded-control border bg-paper text-xs text-ink focus:outline-none focus:ring-2 focus:ring-accent transition-colors ${
                         errors.phone ? 'border-error' : 'border-rule'
                       }`}
@@ -191,7 +248,7 @@ export default function Contact() {
                   disabled={isSubmitting}
                   className="w-full bg-accent hover:bg-primary-dark text-accent-ink font-medium text-xs py-3 rounded-pill transition-colors cursor-pointer shadow-sm disabled:opacity-50"
                 >
-                  {isSubmitting ? 'Sending message...' : 'Submit message'}
+                  {isSubmitting ? 'Sending message...' : (page.submitLabel || 'Submit message')}
                 </button>
               </form>
             </div>
@@ -200,7 +257,11 @@ export default function Contact() {
             <div className="lg:col-span-5 space-y-4">
               <div className="bg-card rounded-card p-6 border border-rule">
                 <h3 className="text-lg font-display font-semibold text-ink mb-4">
-                  Kitchen coordinates
+                  <EditableText
+                    label="Coordinates Heading"
+                    value={page.coordsHeading}
+                    onSave={(val) => updateContentField('contactPage', 'coordsHeading', val)}
+                  />
                 </h3>
 
                 <div className="space-y-4 text-xs">
@@ -213,10 +274,26 @@ export default function Contact() {
                     </div>
                     <div>
                       <p className="text-2xs font-semibold text-muted">Phone orders</p>
-                      <a href={`tel:${contactInfo.phone.replace(/\s+/g, '')}`} className="font-semibold text-ink hover:text-accent transition-colors text-sm">
-                        {contactInfo.phone}
+                      <a
+                        href={`tel:${cleanPhone}`}
+                        onClick={(e) => {
+                          if (editMode) e.preventDefault();
+                        }}
+                        className="font-semibold text-ink hover:text-accent transition-colors text-sm"
+                      >
+                        <EditableText
+                          label="Phone Number"
+                          value={contactInfo.phone}
+                          onSave={(val) => updateContentField('contact', 'phone', val)}
+                        />
                       </a>
-                      <p className="text-muted mt-0.5">Mon to Sun: 6:30 AM to 9:30 PM</p>
+                      <p className="text-muted mt-0.5">
+                        <EditableText
+                          label="Kitchen Hours"
+                          value={contactInfo.hours}
+                          onSave={(val) => updateContentField('contact', 'hours', val)}
+                        />
+                      </p>
                     </div>
                   </div>
 
@@ -230,14 +307,27 @@ export default function Contact() {
                     <div>
                       <p className="text-2xs font-semibold text-muted">WhatsApp desk</p>
                       <a
-                        href={`https://wa.me/${contactInfo.whatsapp.replace(/[^0-9]/g, '')}`}
+                        href={`https://wa.me/${cleanWa}`}
                         target="_blank"
                         rel="noopener noreferrer"
+                        onClick={(e) => {
+                          if (editMode) e.preventDefault();
+                        }}
                         className="font-semibold text-ink hover:text-accent transition-colors text-sm"
                       >
-                        {contactInfo.whatsapp}
+                        <EditableText
+                          label="WhatsApp Number"
+                          value={contactInfo.whatsapp}
+                          onSave={(val) => updateContentField('contact', 'whatsapp', val)}
+                        />
                       </a>
-                      <p className="text-muted mt-0.5">Instant menu recommendations and custom plans</p>
+                      <p className="text-muted mt-0.5">
+                        <EditableText
+                          label="WhatsApp Note"
+                          value={contactInfo.whatsappNote}
+                          onSave={(val) => updateContentField('contact', 'whatsappNote', val)}
+                        />
+                      </p>
                     </div>
                   </div>
 
@@ -251,8 +341,18 @@ export default function Contact() {
                     </div>
                     <div>
                       <p className="text-2xs font-semibold text-muted">Email address</p>
-                      <a href={`mailto:${contactInfo.email}`} className="font-semibold text-ink hover:text-accent transition-colors">
-                        {contactInfo.email}
+                      <a
+                        href={`mailto:${contactInfo.email}`}
+                        onClick={(e) => {
+                          if (editMode) e.preventDefault();
+                        }}
+                        className="font-semibold text-ink hover:text-accent transition-colors"
+                      >
+                        <EditableText
+                          label="Email Address"
+                          value={contactInfo.email}
+                          onSave={(val) => updateContentField('contact', 'email', val)}
+                        />
                       </a>
                     </div>
                   </div>
@@ -267,8 +367,21 @@ export default function Contact() {
                     </div>
                     <div>
                       <p className="text-2xs font-semibold text-muted">Kitchen headquarters</p>
-                      <p className="font-semibold text-ink">{contactInfo.address}</p>
-                      <p className="text-muted">{contactInfo.city}</p>
+                      <p className="font-semibold text-ink">
+                        <EditableText
+                          label="Full Address"
+                          value={contactInfo.address}
+                          multiline
+                          onSave={(val) => updateContentField('contact', 'address', val)}
+                        />
+                      </p>
+                      <p className="text-muted">
+                        <EditableText
+                          label="City / Location"
+                          value={contactInfo.city}
+                          onSave={(val) => updateContentField('contact', 'city', val)}
+                        />
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -277,21 +390,40 @@ export default function Contact() {
               {/* Delivery Window Card */}
               <div className="bg-card rounded-card p-6 border border-rule text-xs">
                 <h4 className="font-display font-semibold text-ink text-sm mb-2">
-                  Delivery slots across Kottayam
+                  <EditableText
+                    label="Delivery Slots Heading"
+                    value={page.slotsHeading}
+                    onSave={(val) => updateContentField('contactPage', 'slotsHeading', val)}
+                  />
                 </h4>
                 <div className="space-y-1.5 text-muted">
-                  <div className="flex justify-between py-1 border-b border-rule">
-                    <span>Breakfast slot</span>
-                    <span className="font-medium text-ink">7:00 AM to 9:00 AM</span>
-                  </div>
-                  <div className="flex justify-between py-1 border-b border-rule">
-                    <span>Lunch slot</span>
-                    <span className="font-medium text-ink">11:30 AM to 2:30 PM</span>
-                  </div>
-                  <div className="flex justify-between py-1">
-                    <span>Dinner slot</span>
-                    <span className="font-medium text-ink">6:30 PM to 9:00 PM</span>
-                  </div>
+                  {deliverySlots.map((slot, idx) => (
+                    <div
+                      key={idx}
+                      className={`flex justify-between py-1 ${
+                        idx < deliverySlots.length - 1 ? 'border-b border-rule' : ''
+                      }`}
+                    >
+                      <span>
+                        <EditableText
+                          label={`Slot ${idx + 1} Label`}
+                          value={slot.label}
+                          onSave={(val) =>
+                            updateContentField('contactPage', ['deliverySlots', idx, 'label'], val)
+                          }
+                        />
+                      </span>
+                      <span className="font-medium text-ink">
+                        <EditableText
+                          label={`Slot ${idx + 1} Time`}
+                          value={slot.time}
+                          onSave={(val) =>
+                            updateContentField('contactPage', ['deliverySlots', idx, 'time'], val)
+                          }
+                        />
+                      </span>
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>
@@ -302,15 +434,41 @@ export default function Contact() {
       {/* Map Embed Section */}
       <section className="py-16 bg-paper-2">
         <div className="container mx-auto px-4 max-w-6xl">
-          <SectionHeading
-            title="Our Kitchen in Kottayam"
-            subtitle="Central cloud kitchen delivering fresh meals across Kottayam town and surrounding areas."
-          />
+          <div className="mb-10 sm:mb-12 text-center">
+            <h2 className="font-display text-section font-semibold mb-3 text-ink mx-auto">
+              <EditableText
+                label="Map Section Heading"
+                value={page.mapHeading}
+                onSave={(val) => updateContentField('contactPage', 'mapHeading', val)}
+              />
+            </h2>
+            <div className="h-0.5 w-10 bg-accent rounded-pill mx-auto mb-3" aria-hidden="true" />
+            <p className="text-sm text-muted max-w-xl mx-auto">
+              <EditableText
+                label="Map Section Subtitle"
+                value={page.mapSubtitle}
+                multiline
+                onSave={(val) => updateContentField('contactPage', 'mapSubtitle', val)}
+              />
+            </p>
+            {editMode && (
+              <div className="mt-3 text-xs">
+                <EditableText
+                  label="Google Maps Embed URL"
+                  value={contactInfo.mapEmbedUrl}
+                  multiline
+                  onSave={(val) => updateContentField('contact', 'mapEmbedUrl', val)}
+                >
+                  <span className="text-primary font-semibold">✎ Edit Google Maps Embed URL</span>
+                </EditableText>
+              </div>
+            )}
+          </div>
 
           <div className="mt-8 overflow-hidden rounded-card border border-rule shadow-sm bg-card">
             <iframe
-              title="Healthy Food Cloud Kitchen Location in Kottayam"
-              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d62947.88609538356!2d76.48834465499256!3d9.591566777322967!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3b062ba16c6b435f%3A0xbe2b02f68f8dd06e!2sKottayam%2C%20Kerala!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin"
+              title={`${brand.name || 'FitFuel Nutrition'} Kitchen Location`}
+              src={contactInfo.mapEmbedUrl}
               width="100%"
               height="380"
               style={{ border: 0 }}

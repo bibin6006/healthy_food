@@ -1,66 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import SectionHeading from '../components/SectionHeading';
-
-const steps = [
-  {
-    step: '01',
-    title: 'Choose a plan or customize',
-    description:
-      'Select a breakfast, lunch, dinner, or full-day combo plan, or submit a personalized health goal for custom macros.',
-  },
-  {
-    step: '02',
-    title: 'Confirm diet preferences',
-    description:
-      'Tell us your dietary style (vegetarian, high-protein, diabetic-friendly, low-sodium) and preferred delivery time slots.',
-  },
-  {
-    step: '03',
-    title: 'Cooked fresh every morning',
-    description:
-      'Our kitchen starts at 5:00 AM using fresh organic produce from local Kottayam farms. No pre-cooked sauces or frozen stocks.',
-  },
-  {
-    step: '04',
-    title: 'Doorstep hot delivery',
-    description:
-      'Delivered in eco-friendly insulated packaging to your home or office during your selected delivery window across Kottayam.',
-  },
-];
-
-const healthBenefits = [
-  {
-    iconName: 'energy',
-    title: 'Sustained energy',
-    description: 'Complex carbohydrates and lean proteins avoid midday blood sugar spikes.',
-  },
-  {
-    iconName: 'scale',
-    title: 'Weight management',
-    description: 'Clinically portioned meals keep daily caloric intake right on target.',
-  },
-  {
-    iconName: 'digest',
-    title: 'Gut health & digestion',
-    description: 'High dietary fiber and fermented local ingredients support healthy digestion.',
-  },
-  {
-    iconName: 'sleep',
-    title: 'Restorative recovery',
-    description: 'Light, nutrient-dense dinners support restful sleep and overnight muscle repair.',
-  },
-  {
-    iconName: 'shield',
-    title: 'Immune support',
-    description: 'Fresh micronutrients, antioxidants, and cold-pressed oils strengthen immunity.',
-  },
-  {
-    iconName: 'clarity',
-    title: 'Mental focus',
-    description: 'Clean nutrition without heavy additives promotes clarity and daily productivity.',
-  },
-];
+import { useData } from '../context/DataContext';
+import EditableText from '../components/EditableText';
 
 const BenefitIcon = ({ name }) => {
   if (name === 'energy') {
@@ -111,8 +52,13 @@ const BenefitIcon = ({ name }) => {
 };
 
 export default function HowItWorks() {
+  const { siteContent, editMode, updateContentField } = useData();
+  const hiw = siteContent.howItWorks || {};
+  const steps = Array.isArray(hiw.steps) ? hiw.steps : [];
+  const benefits = Array.isArray(hiw.benefits) ? hiw.benefits : [];
+
   return (
-    <div className="bg-paper text-ink">
+    <div data-font-section="howItWorks" className="bg-paper text-ink">
       {/* Hero */}
       <section className="bg-card border-b border-rule py-16 text-center">
         <div className="container mx-auto px-4 max-w-4xl">
@@ -121,21 +67,40 @@ export default function HowItWorks() {
               Home
             </Link>
             <span aria-hidden="true">/</span>
-            <span className="text-ink font-medium">How it works</span>
+            <span className="text-ink font-medium">
+              <EditableText
+                label="Breadcrumb"
+                value={hiw.breadcrumb}
+                onSave={(val) => updateContentField('howItWorks', 'breadcrumb', val)}
+              />
+            </span>
           </nav>
           <span className="inline-block text-xs font-semibold text-accent border border-rule-2 rounded-pill px-3 py-1 mb-3">
-            Simple 4-step routine
+            <EditableText
+              label="Badge"
+              value={hiw.badge}
+              onSave={(val) => updateContentField('howItWorks', 'badge', val)}
+            />
           </span>
-          <h1 className="text-display-s sm:text-display font-display font-semibold text-ink tracking-tight mb-3">
-            How Our Kitchen Operates
+          <h1 className="text-display-s sm:text-display font-display font-semibold text-ink tracking-tight mb-3 mx-auto">
+            <EditableText
+              label="How It Works Hero Title"
+              value={hiw.heroTitle}
+              onSave={(val) => updateContentField('howItWorks', 'heroTitle', val)}
+            />
           </h1>
           <p className="lead text-muted max-w-2xl mx-auto">
-            From local farm sourcing to hot morning doorstep delivery across Kottayam.
+            <EditableText
+              label="How It Works Hero Subtitle"
+              value={hiw.heroSubtitle}
+              multiline
+              onSave={(val) => updateContentField('howItWorks', 'heroSubtitle', val)}
+            />
           </p>
         </div>
       </section>
 
-      {/* 4-Step Timeline */}
+      {/* Steps Timeline */}
       <section className="py-16 md:py-20 border-b border-rule">
         <div className="container mx-auto px-4 max-w-4xl">
           <div className="space-y-6">
@@ -145,14 +110,33 @@ export default function HowItWorks() {
                 className="bg-card rounded-card p-6 border border-rule flex flex-col sm:flex-row sm:items-center gap-5"
               >
                 <div className="w-14 h-14 rounded-pill bg-paper border border-rule-2 text-accent font-display font-semibold text-lg flex items-center justify-center flex-shrink-0">
-                  {item.step}
+                  <EditableText
+                    label={`Step ${idx + 1} Number`}
+                    value={item.step}
+                    onSave={(val) =>
+                      updateContentField('howItWorks', ['steps', idx, 'step'], val)
+                    }
+                  />
                 </div>
                 <div className="flex-1">
                   <h2 className="text-base font-display font-semibold text-ink mb-1">
-                    {item.title}
+                    <EditableText
+                      label={`Step ${idx + 1} Title`}
+                      value={item.title}
+                      onSave={(val) =>
+                        updateContentField('howItWorks', ['steps', idx, 'title'], val)
+                      }
+                    />
                   </h2>
                   <p className="text-xs text-muted leading-relaxed">
-                    {item.description}
+                    <EditableText
+                      label={`Step ${idx + 1} Description`}
+                      value={item.description}
+                      multiline
+                      onSave={(val) =>
+                        updateContentField('howItWorks', ['steps', idx, 'description'], val)
+                      }
+                    />
                   </p>
                 </div>
               </div>
@@ -164,13 +148,27 @@ export default function HowItWorks() {
       {/* Health Benefits Grid */}
       <section className="py-16 md:py-20 bg-paper-2 border-b border-rule">
         <div className="container mx-auto px-4 max-w-6xl">
-          <SectionHeading
-            title="Benefits of Daily Nutrition"
-            subtitle="How consistent clinical meal planning changes daily stamina and long-term health."
-          />
+          <div className="mb-10 sm:mb-12 text-center">
+            <h2 className="font-display text-section font-semibold mb-3 text-ink mx-auto">
+              <EditableText
+                label="Benefits Heading"
+                value={hiw.benefitsHeading}
+                onSave={(val) => updateContentField('howItWorks', 'benefitsHeading', val)}
+              />
+            </h2>
+            <div className="h-0.5 w-10 bg-accent rounded-pill mx-auto mb-3" aria-hidden="true" />
+            <p className="text-sm text-muted max-w-xl mx-auto">
+              <EditableText
+                label="Benefits Subtitle"
+                value={hiw.benefitsSubtitle}
+                multiline
+                onSave={(val) => updateContentField('howItWorks', 'benefitsSubtitle', val)}
+              />
+            </p>
+          </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mt-10">
-            {healthBenefits.map((b, idx) => (
+            {benefits.map((b, idx) => (
               <div
                 key={idx}
                 className="bg-card rounded-card p-6 border border-rule flex flex-col justify-between"
@@ -180,10 +178,23 @@ export default function HowItWorks() {
                     <BenefitIcon name={b.iconName} />
                   </div>
                   <h3 className="font-display font-semibold text-sm text-ink mb-2">
-                    {b.title}
+                    <EditableText
+                      label={`Benefit ${idx + 1} Title`}
+                      value={b.title}
+                      onSave={(val) =>
+                        updateContentField('howItWorks', ['benefits', idx, 'title'], val)
+                      }
+                    />
                   </h3>
                   <p className="text-xs text-muted leading-relaxed">
-                    {b.description}
+                    <EditableText
+                      label={`Benefit ${idx + 1} Description`}
+                      value={b.description}
+                      multiline
+                      onSave={(val) =>
+                        updateContentField('howItWorks', ['benefits', idx, 'description'], val)
+                      }
+                    />
                   </p>
                 </div>
               </div>
@@ -195,24 +206,47 @@ export default function HowItWorks() {
       {/* CTA */}
       <section className="py-16 bg-card text-center">
         <div className="container mx-auto px-4 max-w-3xl">
-          <h2 className="text-section font-display font-semibold text-ink mb-3">
-            Ready to Begin Your Wellness Routine?
+          <h2 className="text-section font-display font-semibold text-ink mb-3 mx-auto">
+            <EditableText
+              label="CTA Heading"
+              value={hiw.ctaHeading}
+              onSave={(val) => updateContentField('howItWorks', 'ctaHeading', val)}
+            />
           </h2>
           <p className="lead text-muted mx-auto mb-8">
-            Select an existing subscription plan or create your custom macros on WhatsApp today.
+            <EditableText
+              label="CTA Subtitle"
+              value={hiw.ctaSubtitle}
+              multiline
+              onSave={(val) => updateContentField('howItWorks', 'ctaSubtitle', val)}
+            />
           </p>
           <div className="flex flex-col sm:flex-row gap-3.5 justify-center">
             <Link
               to="/plans"
+              onClick={(e) => {
+                if (editMode) e.preventDefault();
+              }}
               className="bg-accent hover:bg-primary-dark text-accent-ink font-medium text-xs px-8 py-3.5 rounded-pill transition-colors shadow-sm"
             >
-              Explore subscription plans
+              <EditableText
+                label="CTA Primary Button"
+                value={hiw.ctaPrimaryLabel}
+                onSave={(val) => updateContentField('howItWorks', 'ctaPrimaryLabel', val)}
+              />
             </Link>
             <Link
               to="/custom-plan"
+              onClick={(e) => {
+                if (editMode) e.preventDefault();
+              }}
               className="border border-rule-2 hover:border-accent text-ink hover:text-accent font-medium text-xs px-8 py-3.5 rounded-pill transition-colors bg-paper"
             >
-              Build custom plan
+              <EditableText
+                label="CTA Secondary Button"
+                value={hiw.ctaSecondaryLabel}
+                onSave={(val) => updateContentField('howItWorks', 'ctaSecondaryLabel', val)}
+              />
             </Link>
           </div>
         </div>

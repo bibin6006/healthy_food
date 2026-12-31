@@ -1,7 +1,8 @@
 import React from "react";
-import { contactInfo } from "../data/siteData";
+import { useData } from "../context/DataContext";
 
 const WhatsAppButton = () => {
+  const { contactInfo, isAdmin } = useData();
   const cleanNumber = (contactInfo.whatsapp || '919072743223').replace(/[^0-9]/g, '');
 
   return (
@@ -10,7 +11,9 @@ const WhatsAppButton = () => {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat on WhatsApp"
-      className="fixed bottom-6 right-6 z-50 flex items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-pill bg-whatsapp hover:bg-whatsapp-dark shadow-elevated hover:scale-105 transition-transform duration-200 whatsapp-pulse"
+      className={`fixed right-6 z-40 flex items-center justify-center w-12 h-12 md:w-14 md:h-14 rounded-pill bg-whatsapp hover:bg-whatsapp-dark shadow-elevated hover:scale-105 transition-transform duration-200 whatsapp-pulse ${
+        isAdmin ? 'bottom-24' : 'bottom-6'
+      }`}
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"

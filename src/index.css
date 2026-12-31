@@ -1,24 +1,129 @@
-/* Hallmark · shape: Feature Stack · genre: editorial · theme: Garden (by request) · job: subscribe · draw: bb214e
- * hero: Poster · nav: masthead · footer: colophon block · imagery: photographs · signature: custom plan WhatsApp engine
- * axes: light/roman-serif/chromatic-green · posture: committed · contrast: pass · fold: pass · v2.0.0 */
-/* Hallmark · pre-emit critique: P9 H9 E9 S9 R9 V9 · weakest: none, pristine typography & custom plan WhatsApp integration */
-@import url('https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=Vollkorn:wght@600;700&display=swap');
+/* Hallmark · shape: Feature Stack · genre: editorial · theme: Healthiqo Fresh (by request) · redesign: full · job: subscribe · draw: 68cc1b
+ * hero: Poster · nav: masthead · footer: mast · imagery: frame-sequence · signature: interactive 167-frame scroll assembly & plan builder
+ * axes: light/grotesk-sans/vibrant-emerald · posture: committed · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P9 H9 E9 S9 R9 V9 · vibrant emerald + citrus accent with rich tactile user interactions */
+@import url('https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&display=swap');
 @import "tailwindcss";
 @import "./tokens.css";
 @import "./base.css" layer(base);
 
-/* Scroll & reveal helpers - visible by default, progressive enhancement with .js */
+.stock-sheet {
+  background-color: var(--color-card);
+  color: var(--color-ink);
+  border: 1px solid var(--color-rule);
+  box-shadow: var(--shadow-card);
+  border-radius: var(--radius-card);
+  transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+}
+
+.stock-sheet:hover {
+  border-color: var(--color-rule-2);
+  box-shadow: var(--cast-stock-lift);
+}
+
+.fig-mono {
+  font-family: var(--font-outlier);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Primary energetic green pill CTA */
+.btn-ink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 48px;
+  padding: 0 1.65rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-primary);
+  color: var(--color-accent-ink);
+  font-weight: 600;
+  box-shadow: var(--shadow-cta);
+  transition: transform var(--dur-micro) var(--ease-out), background-color var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+  cursor: pointer;
+}
+
+.btn-ink:hover {
+  background-color: var(--color-primary-dark);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-cta-hover);
+}
+
+.btn-ink:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* Clean outline secondary pill CTA */
+.btn-card {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 48px;
+  padding: 0 var(--space-lg);
+  border: 1.5px solid var(--color-rule-2);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-card);
+  color: var(--color-ink);
+  font-weight: 600;
+  box-shadow: var(--shadow-card);
+  transition: transform var(--dur-micro) var(--ease-out), border-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+  cursor: pointer;
+}
+
+.btn-card:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  background-color: var(--color-paper-2);
+  transform: translateY(-2px);
+}
+
+.btn-card:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.btn-ink:focus-visible,
+.btn-card:focus-visible {
+  outline: 2px solid var(--color-warm);
+  outline-offset: 2px;
+}
+
+/* Subtle interactive tab highlight */
+.interactive-pill {
+  transition: transform var(--dur-micro) var(--ease-out), background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+  cursor: pointer;
+}
+
+.interactive-pill:active {
+  transform: scale(0.97);
+}
+
+/* Clean horizontal scrolling on mobile filter strips */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Scroll & reveal helpers */
 .fade-up {
   opacity: 1;
   transform: translateY(0);
   transition-property: opacity, transform;
-  transition-duration: 400ms;
+  transition-duration: 420ms;
   transition-timing-function: var(--ease-out);
 }
+
 html.js .fade-up:not(.visible) {
   opacity: 0;
-  transform: translateY(24px);
+  transform: translateY(20px);
 }
+
 html.js .fade-up.visible {
   opacity: 1;
   transform: translateY(0);
@@ -27,12 +132,14 @@ html.js .fade-up.visible {
 .fade-in {
   opacity: 1;
   transition-property: opacity;
-  transition-duration: 400ms;
+  transition-duration: 420ms;
   transition-timing-function: var(--ease-out);
 }
+
 html.js .fade-in:not(.visible) {
   opacity: 0;
 }
+
 html.js .fade-in.visible {
   opacity: 1;
 }
@@ -41,15 +148,18 @@ html.js .fade-in.visible {
 ::-webkit-scrollbar {
   width: 8px;
 }
+
 ::-webkit-scrollbar-track {
   background: var(--color-paper-2);
 }
+
 ::-webkit-scrollbar-thumb {
   background: var(--color-rule-2);
   border-radius: 4px;
 }
+
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--color-muted);
+  background: var(--color-primary);
 }
 
 /* WhatsApp button pulse */
@@ -57,9 +167,11 @@ html.js .fade-in.visible {
   0% {
     box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-whatsapp) 45%, transparent);
   }
+
   70% {
     box-shadow: 0 0 0 14px color-mix(in srgb, var(--color-whatsapp) 0%, transparent);
   }
+
   100% {
     box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-whatsapp) 0%, transparent);
   }
@@ -67,4 +179,10 @@ html.js .fade-in.visible {
 
 .whatsapp-pulse {
   animation: pulse-green 2.4s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .whatsapp-pulse {
+    animation: none;
+  }
 }

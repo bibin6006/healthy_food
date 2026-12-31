@@ -1,117 +1,145 @@
-import { useState, useEffect } from "react";
-import { Link, NavLink } from "react-router-dom";
-import { contactInfo } from "../data/siteData";
-import logoImg from "../assets/logo.jpg";
-
-const navLinks = [
-  { name: "Home", path: "/" },
-  { name: "Daily menu", path: "/menu" },
-  { name: "Subscription plans", path: "/plans" },
-  { name: "Custom plan", path: "/custom-plan", highlight: true },
-  { name: "How it works", path: "/how-it-works" },
-  { name: "About us", path: "/about" },
-  { name: "Contact", path: "/contact" },
-];
+import { useState, useEffect } from 'react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
+import { useData } from '../context/DataContext';
+import EditableText from './EditableText';
+import logoImg from '../assets/logo.jpg';
 
 function Navbar() {
+  const { pathname } = useLocation();
+  const isHome = pathname === '/';
+  const {
+    brand,
+    contactInfo,
+    navContent,
+    editMode,
+    updateContentField,
+  } = useData();
+
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 10);
-    };
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    const handleScroll = () => setScrolled(window.scrollY > 12);
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Lock body scroll when mobile drawer is open
   useEffect(() => {
-    document.body.style.overflow = mobileOpen ? "hidden" : "";
+    document.body.style.overflow = mobileOpen ? 'hidden' : '';
     return () => {
-      document.body.style.overflow = "";
+      document.body.style.overflow = '';
     };
   }, [mobileOpen]);
 
   const closeMobile = () => setMobileOpen(false);
 
-  const linkClasses = ({ isActive }) =>
-    `relative font-medium text-xs lg:text-sm transition-colors duration-150 flex items-center gap-1.5 py-1 ${
-      isActive
-        ? "text-accent font-semibold after:absolute after:bottom-[-2px] after:left-0 after:w-full after:h-[2px] after:bg-accent"
-        : "text-ink hover:text-accent"
-    }`;
+  const navLinks = Array.isArray(navContent?.links) ? navContent.links : [];
+  const cleanPhone = (contactInfo.phone || '+917559903413').replace(/\s+/g, '');
+  const logoSrc = brand.logoUrl?.trim() || logoImg;
 
-  const cleanPhone = (contactInfo.phone || '+919072743223').replace(/\s+/g, '');
+  const linkClasses = ({ isActive }) =>
+    `relative text-sm font-medium transition-colors py-1.5 px-3 rounded-pill whitespace-nowrap ${
+      isActive
+        ? 'bg-paper-2 text-primary font-semibold'
+        : 'text-ink-2 hover:text-primary hover:bg-paper-2/60'
+    }`;
 
   return (
     <>
       <nav
-        className={`fixed top-0 left-0 w-full z-50 bg-paper transition-shadow duration-200 ${
-          scrolled ? "shadow-card border-b border-rule" : "border-b border-rule/60"
+        data-font-section="navbar"
+        className={`fixed top-0 left-0 w-full z-50 transition-colors duration-200 ${
+          isHome && !scrolled
+            ? 'bg-card/55 backdrop-blur-md border-b border-card/40'
+            : scrolled
+              ? 'bg-card border-b border-rule shadow-card'
+              : 'bg-card border-b border-rule/70'
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8">
           <div className="flex items-center justify-between h-16">
-            {/* Logo */}
-            <Link to="/" className="flex items-center gap-2.5 shrink-0" aria-label="FitFuel Nutrition Home">
+            {/* Brand wordmark */}
+            <Link
+              to="/"
+              className="flex items-center gap-2.5 shrink-0"
+              aria-label={`${brand.name || 'FitFuel Nutrition'} Home`}
+            >
               <img
-                src={logoImg}
-                alt="FitFuel Nutrition Logo"
-                className="h-9 w-9 object-cover rounded-control border border-primary/20 shadow-xs"
+                src={logoSrc}
+                alt={brand.name || 'FitFuel Nutrition'}
+                className="h-9 w-9 object-cover rounded-[10px]"
+                width="36"
+                height="36"
               />
               <div>
-                <span className="text-lg font-display font-semibold text-ink leading-none block tracking-tight">
-                  FitFuel
+                <span className="text-lg font-display font-bold text-ink tracking-tight leading-none block">
+                  <EditableText
+                    label="Header Brand Name"
+                    value={brand.shortName || 'FitFuel'}
+                    onSave={(val) => updateContentField('brand', 'shortName', val)}
+                  />
                 </span>
-                <span className="text-2xs text-muted leading-tight block">
-                  Nutrition · Kottayam
+                <span className="text-[11px] font-medium text-primary leading-tight block">
+                  <EditableText
+                    label="Header Location"
+                    value={brand.location || 'Pala, Kerala'}
+                    onSave={(val) => updateContentField('brand', 'location', val)}
+                  />
                 </span>
               </div>
             </Link>
 
-            {/* Desktop navigation links */}
-            <div className="hidden lg:flex items-center gap-6">
-              {navLinks.map((link) => (
-                <NavLink
-                  key={link.path}
-                  to={link.path}
-                  end={link.path === "/"}
-                  className={linkClasses}
-                >
-                  <span>{link.name}</span>
-                  {link.highlight && (
-                    <span className="bg-paper-2 text-accent border border-rule-2 text-xs font-semibold px-2 py-0.5 rounded-pill">
-                      Custom
-                    </span>
+            {/* Desktop navigation */}
+            <div className="hidden lg:flex items-center gap-1.5">
+              {navLinks.map((link, idx) => (
+                <div key={`${link.path}-${idx}`} className="inline-flex items-center">
+                  <NavLink
+                    to={link.path}
+                    end={link.path === '/'}
+                    className={linkClasses}
+                  >
+                    {link.label}
+                  </NavLink>
+                  {editMode && (
+                    <EditableText
+                      label={`Nav Link ${idx + 1} Label`}
+                      value={link.label}
+                      onSave={(val) => updateContentField('nav', ['links', idx, 'label'], val)}
+                    >
+                      <span
+                        className="ml-0.5 inline-flex items-center justify-center w-5 h-5 rounded-pill bg-primary/15 text-primary hover:bg-primary hover:text-accent-ink text-[10px] font-bold transition-colors"
+                        title={`Rename "${link.label}"`}
+                      >
+                        ✎
+                      </span>
+                    </EditableText>
                   )}
-                </NavLink>
+                </div>
               ))}
             </div>
 
-            {/* Desktop CTAs */}
-            <div className="hidden md:flex items-center gap-3">
+            {/* Action CTA */}
+            <div className="hidden md:flex items-center gap-2.5">
               <a
                 href={`tel:${cleanPhone}`}
-                className="inline-flex items-center gap-1.5 bg-accent hover:bg-primary-dark text-accent-ink text-xs font-medium px-4 py-2 rounded-pill transition-colors shadow-xs"
+                onClick={(e) => {
+                  if (editMode) e.preventDefault();
+                }}
+                className="btn-ink text-xs !min-h-[40px] !px-5"
               >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="h-3.5 w-3.5 fill-current"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                >
-                  <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1.003 1.003 0 011.01-.24c1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.1.31.03.66-.25 1.02l-2.2 2.2z" />
-                </svg>
-                <span>Call Kitchen</span>
+                <EditableText
+                  label="Header Button Label"
+                  value={navContent?.ctaLabel || 'Call kitchen'}
+                  onSave={(val) => updateContentField('nav', 'ctaLabel', val)}
+                />
               </a>
             </div>
 
-            {/* Hamburger button (mobile) */}
+            {/* Mobile toggle */}
             <button
               type="button"
               onClick={() => setMobileOpen((prev) => !prev)}
-              className="lg:hidden inline-flex items-center justify-center p-2 rounded-control text-ink hover:text-accent focus:outline-none"
+              className="lg:hidden inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded-[12px] text-ink hover:bg-paper-2 focus:outline-none cursor-pointer"
               aria-label="Toggle navigation menu"
               aria-expanded={mobileOpen}
             >
@@ -137,76 +165,79 @@ function Navbar() {
 
       {/* Mobile overlay */}
       <div
-        className={`fixed inset-0 z-40 bg-ink/40 transition-opacity duration-200 lg:hidden ${
-          mobileOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+        className={`fixed inset-0 z-40 bg-board/45 transition-opacity duration-200 lg:hidden ${
+          mobileOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
         }`}
         onClick={closeMobile}
         aria-hidden="true"
       />
 
-      {/* Mobile slide-in drawer */}
+      {/* Mobile slide-in sheet */}
       <aside
         className={`fixed top-0 right-0 z-50 h-full w-72 bg-card border-l border-rule shadow-elevated transform transition-transform duration-200 ease-out lg:hidden flex flex-col justify-between ${
-          mobileOpen ? "translate-x-0" : "translate-x-full"
+          mobileOpen ? 'translate-x-0' : 'translate-x-full'
         }`}
       >
         <div>
           <div className="flex items-center justify-between px-5 h-16 border-b border-rule">
             <div className="flex items-center gap-2">
               <img
-                src={logoImg}
-                alt="FitFuel Nutrition Logo"
-                className="h-8 w-8 object-cover rounded-control border border-primary/20"
+                src={logoSrc}
+                alt={brand.name || 'FitFuel Nutrition'}
+                className="h-8 w-8 object-cover rounded-[8px]"
+                width="32"
+                height="32"
               />
-              <span className="text-base font-display font-semibold text-ink">FitFuel Nutrition</span>
+              <span className="text-base font-display font-bold text-ink">
+                {brand.name || 'FitFuel Nutrition'}
+              </span>
             </div>
             <button
               type="button"
               onClick={closeMobile}
-              className="p-1.5 rounded-control text-muted hover:text-ink cursor-pointer"
+              className="p-1.5 rounded-[8px] text-muted hover:text-ink cursor-pointer"
               aria-label="Close menu"
             >
-              ✕
+              ×
             </button>
           </div>
 
           <nav className="flex flex-col gap-1 px-3 py-4">
-            {navLinks.map((link) => (
+            {navLinks.map((link, idx) => (
               <NavLink
-                key={link.path}
+                key={`mobile-${link.path}-${idx}`}
                 to={link.path}
-                end={link.path === "/"}
+                end={link.path === '/'}
                 onClick={closeMobile}
                 className={({ isActive }) =>
-                  `flex items-center justify-between px-3.5 py-2.5 rounded-control font-medium text-xs transition-colors duration-150 ${
+                  `px-4 py-3 rounded-[12px] text-sm font-medium transition-colors ${
                     isActive
-                      ? "bg-paper-2 text-accent font-semibold border border-rule"
-                      : "text-ink hover:bg-paper"
+                      ? 'bg-paper-2 text-primary font-semibold'
+                      : 'text-ink hover:bg-paper-2/60'
                   }`
                 }
               >
-                <span>{link.name}</span>
-                {link.highlight && (
-                  <span className="bg-accent text-accent-ink text-xs px-2 py-0.5 rounded-pill font-semibold">
-                    Custom
-                  </span>
-                )}
+                {link.label}
               </NavLink>
             ))}
           </nav>
         </div>
 
-        <div className="p-4 border-t border-rule bg-paper/50">
-          <a
-            href={`tel:${cleanPhone}`}
-            className="flex items-center justify-center gap-2 w-full bg-accent hover:bg-primary-dark text-accent-ink font-medium text-xs py-2.5 rounded-pill transition-colors shadow-xs"
+        <div className="p-5 border-t border-rule bg-paper-2/50 space-y-2.5">
+          <Link
+            to="/custom-plan"
+            onClick={closeMobile}
+            className="btn-card w-full text-xs !min-h-[44px]"
           >
+            Design custom plan
+          </Link>
+          <a href={`tel:${cleanPhone}`} className="btn-ink w-full text-xs !min-h-[44px]">
             Call {contactInfo.phone}
           </a>
         </div>
       </aside>
 
-      <div className="h-16" />
+      {!isHome && <div className="h-16" />}
     </>
   );
 }
