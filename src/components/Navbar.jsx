@@ -26,8 +26,13 @@ function Navbar() {
 
   useEffect(() => {
     document.body.style.overflow = mobileOpen ? 'hidden' : '';
+    const onKey = (e) => {
+      if (e.key === 'Escape') setMobileOpen(false);
+    };
+    if (mobileOpen) window.addEventListener('keydown', onKey);
     return () => {
       document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKey);
     };
   }, [mobileOpen]);
 
@@ -165,7 +170,7 @@ function Navbar() {
 
       {/* Mobile overlay */}
       <div
-        className={`fixed inset-0 z-40 bg-board/45 transition-opacity duration-200 lg:hidden ${
+        className={`fixed inset-0 z-40 bg-board/45 backdrop-blur-[2px] transition-opacity duration-200 lg:hidden ${
           mobileOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
         }`}
         onClick={closeMobile}

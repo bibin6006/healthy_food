@@ -2,8 +2,9 @@ import { useEffect, useRef, forwardRef, useImperativeHandle } from 'react';
 
 /**
  * Seamless high-DPI HTML Canvas renderer for 1600x900 ImageBitmap / Image sequences.
- * Uses native sharp frame fidelity with high-quality resampling and exact studio edge
- * blending so the animation reads as part of the website itself, never a video player.
+ * - Landscape/laptop: full-bleed cover framing.
+ * - Portrait/mobile: smart subject-centered framing + pixel-exact top/bottom edge
+ *   extension so there are ZERO blank bars or visible seams.
  */
 const ImageSequenceCanvas = forwardRef(function ImageSequenceCanvas(
   { getBestFrame, frameIndexRef, className = '', ariaLabel = 'FitFuel Nutrition meal box animation' },
@@ -38,45 +39,46 @@ const ImageSequenceCanvas = forwardRef(function ImageSequenceCanvas(
     const ih = frame.height || frame.naturalHeight;
     if (!iw || !ih) return;
 
-    // Exact warm-stone cyclorama edge fill matching the 1080p PNG masters
-    const grad = ctx.createLinearGradient(0, 0, w * dpr, h * dpr);
-    grad.addColorStop(0, '#bcbcb3');
-    grad.addColorStop(0.5, '#cdcdc5');
-    grad.addColorStop(1, '#c6c6be');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, w * dpr, h * dpr);
-
-    const viewRatio = w / h;
-    // Full-bleed edge-to-edge cover on all landscape & square screens; safe contain on tall portrait mobile
-    const useCover = viewRatio >= 1.0;
-    const scale = useCover
-      ? Math.max((w * dpr) / iw, (h * dpr) / ih)
-      : Math.min((w * dpr) / iw, (h * dpr) / ih);
-
-    const dw = iw * scale;
-    const dh = ih * scale;
-    const dx = (w * dpr - dw) * 0.5;
-    const dy = (h * dpr - dh) * 0.5;
+    const cw = w * dpr;
+    const ch = h * dpr;
+    const viewRatio = cw / ch;
 
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(frame, dx, dy, dw, dh);
 
-    // Soft top & bottom edge feather only when letterboxed on portrait screens
-    if (!useCover && dy > 2) {
-      const feather = Math.min(dh * 0.14, 72 * dpr);
-      const topG = ctx.createLinearGradient(0, dy, 0, dy + feather);
-      topG.addColorStop(0, '#c4c4bc');
-      topG.addColorStop(1, 'rgba(196,196,188,0)');
-      ctx.fillStyle = topG;
-      ctx.fillRect(0, dy - 1, w * dpr, feather + 2);
+    // On landscape/square screens use true cover.
+    // On portrait mobile, zoom cleanly to frame the central meal box (~68% of 1600px width)
+    // so the meal box looks bold and sharp without clipping its sides.
+    const scale =
+      viewRatio >= 1.0
+        ? Math.max(cw / iw, ch / ih)
+        : Math.min(Math.max(cw / iw, ch / ih), Math.max(cw / (iw * 0.78), (ch * 0.60) / ih));
 
-      const botG = ctx.createLinearGradient(0, dy + dh - feather, 0, dy + dh);
-      botG.addColorStop(0, 'rgba(200,200,192,0)');
-      botG.addColorStop(1, '#c8c8c0');
-      ctx.fillStyle = botG;
-      ctx.fillRect(0, dy + dh - feather - 1, w * dpr, feather + 2);
+    const dw = iw * scale;
+    const dh = ih * scale;
+    const dx = (cw - dw) * 0.5;
+    // Slight vertical shift (48%) keeps the tray centered nicely between top pills and bottom card on mobile
+    const dy = viewRatio >= 1.0 ? (ch - dh) * 0.5 : (ch - dh) * 0.48;
+
+    // Seamless pixel-exact top & bottom studio backdrop extension (eliminates any horizontal seam)
+    if (dy > 0) {
+      const sx = Math.max(0, -dx / scale);
+      const sw = Math.min(iw - sx, cw / scale);
+      if (sw > 0) {
+        ctx.drawImage(frame, sx, 0, sw, 4, 0, 0, cw, dy + 4);
+      }
     }
+    if (dy + dh < ch) {
+      const sx = Math.max(0, -dx / scale);
+      const sw = Math.min(iw - sx, cw / scale);
+      const bottomY = Math.floor(dy + dh);
+      if (sw > 0) {
+        ctx.drawImage(frame, sx, ih - 4, sw, 4, 0, bottomY - 2, cw, ch - bottomY + 4);
+      }
+    }
+
+    // Draw main crisp frame
+    ctx.drawImage(frame, dx, dy, dw, dh);
 
     lastDrawRef.current = { frame, w, h };
   };
