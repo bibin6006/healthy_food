@@ -147,14 +147,14 @@ export default function ScrollAnimationSection() {
 
       const wrap = canvasWrapRef.current;
       if (wrap) {
-        const outroRaw = Math.max(0, Math.min(1, (p - 0.80) / 0.20));
+        const outroRaw = Math.max(0, Math.min(1, (p - 0.86) / 0.14));
         const outro = outroRaw * outroRaw * (3 - 2 * outroRaw);
-        const insetY = outro * 9;
-        const insetX = outro * 12;
+        const insetY = outro * 4;
+        const insetX = outro * 6;
         const radius = outro * 28;
-        const scale = 1 - outro * 0.07;
-        const ty = -outro * 16;
-        const fade = outro < 0.45 ? 1 : Math.max(0, 1 - (outro - 0.45) / 0.55);
+        const scale = 1 - outro * 0.05;
+        const ty = -outro * 18;
+        const fade = 1 - outro * 0.25;
 
         wrap.style.clipPath =
           outro > 0.002
@@ -174,7 +174,7 @@ export default function ScrollAnimationSection() {
       const totalScrollable = Math.max(1, track.offsetHeight - window.innerHeight);
       const p = Math.max(0, Math.min(1, -rect.top / totalScrollable));
 
-      const frameProgress = Math.max(0, Math.min(1, p / 0.80));
+      const frameProgress = Math.max(0, Math.min(1, p / 0.88));
       const target = frameProgress * (TOTAL_FRAMES - 1);
       targetFrameRef.current = target;
 
@@ -251,7 +251,7 @@ export default function ScrollAnimationSection() {
       ref={trackRef}
       id="assembly"
       aria-label="FitFuel Nutrition hero and scroll-driven meal box assembly"
-      className="relative w-full h-[260svh] md:h-[340svh] bg-paper"
+      className="relative w-full h-[220svh] md:h-[290svh] bg-paper"
     >
       <div className="sticky top-0 w-full h-[100svh] overflow-hidden bg-paper select-none">
         {/* Scroll progress hairline */}

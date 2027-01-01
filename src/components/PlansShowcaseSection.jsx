@@ -46,7 +46,10 @@ export default function PlansShowcaseSection() {
 
   return (
     <>
-      <section data-font-section="plans" className="bg-paper py-20 md:py-28">
+      <section
+        data-font-section="plans"
+        className="relative z-10 -mt-10 sm:-mt-14 bg-paper rounded-t-[28px] pt-14 pb-20 md:pt-20 md:pb-24 shadow-[0_-18px_40px_-24px_rgba(11,61,36,0.16)]"
+      >
         <div className="max-w-6xl mx-auto px-5 sm:px-8">
           <div className="text-center max-w-xl mx-auto mb-10">
             <h2 className="font-display font-bold text-ink text-section tracking-tight mx-auto">
