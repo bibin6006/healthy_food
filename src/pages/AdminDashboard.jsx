@@ -23,6 +23,7 @@ export default function AdminDashboard() {
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -196,14 +197,17 @@ export default function AdminDashboard() {
               type="email"
               required
               autoComplete="email"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
               value={email}
               onChange={(e) => {
-                setEmail(e.target.value);
+                setEmail(e.target.value.replace(/[\s\u200B-\u200D\uFEFF|]/g, ''));
                 if (error) setError('');
               }}
               placeholder="admin@yourdomain.com"
               autoFocus
-              className="w-full px-3.5 py-2.5 rounded-control border border-rule bg-paper text-xs text-ink focus:outline-none focus:ring-2 focus:ring-accent"
+              className="w-full px-3.5 py-2.5 rounded-control border border-rule bg-paper text-sm sm:text-xs text-ink focus:outline-none focus:ring-2 focus:ring-accent"
             />
           </div>
 
@@ -211,19 +215,32 @@ export default function AdminDashboard() {
             <label htmlFor="admin-pass" className="block text-xs font-semibold text-ink mb-1.5">
               Password
             </label>
-            <input
-              id="admin-pass"
-              type="password"
-              required
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => {
-                setPassword(e.target.value);
-                if (error) setError('');
-              }}
-              placeholder="Enter password"
-              className="w-full px-3.5 py-2.5 rounded-control border border-rule bg-paper text-xs text-ink focus:outline-none focus:ring-2 focus:ring-accent"
-            />
+            <div className="relative">
+              <input
+                id="admin-pass"
+                type={showPassword ? 'text' : 'password'}
+                required
+                autoComplete="current-password"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                value={password}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  if (error) setError('');
+                }}
+                placeholder="Enter password"
+                className="w-full pl-3.5 pr-16 py-2.5 rounded-control border border-rule bg-paper text-sm sm:text-xs text-ink focus:outline-none focus:ring-2 focus:ring-accent"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 px-2 py-1 rounded-control text-[11px] font-semibold text-muted hover:text-ink cursor-pointer"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? 'Hide' : 'Show'}
+              </button>
+            </div>
           </div>
 
           {error && (

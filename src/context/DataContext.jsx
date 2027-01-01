@@ -357,10 +357,20 @@ export function DataProvider({ children }) {
 
   // Auth actions
   const signIn = async (email, password) => {
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email: email.trim(),
+    const cleanEmail = email.trim().replace(/[\u200B-\u200D\uFEFF|]/g, '');
+    let { data, error } = await supabase.auth.signInWithPassword({
+      email: cleanEmail,
       password,
     });
+    // Retry with trimmed password if user pasted accidental whitespace on mobile
+    if (error && password !== password.trim()) {
+      const retry = await supabase.auth.signInWithPassword({
+        email: cleanEmail,
+        password: password.trim(),
+      });
+      data = retry.data;
+      error = retry.error;
+    }
     if (error) return { ok: false, error: error.message };
     const adminOk = await checkAdminRole(data.user);
     if (!adminOk) {
