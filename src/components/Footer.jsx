@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useData } from '../context/DataContext';
 import EditableText from './EditableText';
-import logoImg from '../assets/logo.jpg';
 
 export default function Footer() {
   const {
@@ -13,8 +12,6 @@ export default function Footer() {
   } = useData();
 
   const cleanPhone = (contactInfo.phone || '+917559903413').replace(/\s+/g, '');
-  const logoSrc = brand.logoUrl?.trim() || logoImg;
-  const navLinks = Array.isArray(footerContent?.navLinks) ? footerContent.navLinks : [];
   const deliveryWindows = Array.isArray(footerContent?.deliveryWindows)
     ? footerContent.deliveryWindows
     : [];
@@ -29,16 +26,9 @@ export default function Footer() {
             onClick={(e) => {
               if (editMode) e.preventDefault();
             }}
-            className="flex items-center gap-4"
+            className="inline-flex items-center"
             aria-label={`${brand.name || 'FitFuel Nutrition'} Home`}
           >
-            <img
-              src={logoSrc}
-              alt={brand.name || 'FitFuel Nutrition'}
-              className="h-12 w-12 object-cover rounded-[8px]"
-              width="48"
-              height="48"
-            />
             <span className="font-display font-semibold text-3xl sm:text-5xl tracking-tight text-board-type leading-none">
               <EditableText
                 label="Brand Full Name"
@@ -58,44 +48,7 @@ export default function Footer() {
         </div>
 
         {/* Clean index columns */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10">
-          <div>
-            <h3 className="text-sm font-medium text-board-type/60 mb-4">
-              <EditableText
-                label="Footer Navigation Heading"
-                value={footerContent?.navHeading || 'Navigation'}
-                onSave={(val) => updateContentField('footer', 'navHeading', val)}
-              />
-            </h3>
-            <ul className="space-y-2 text-sm">
-              {navLinks.map((item, idx) => (
-                <li key={`${item.to}-${idx}`} className="flex items-center gap-2">
-                  <Link
-                    to={item.to}
-                    className="text-board-type/85 hover:text-board-type transition-colors"
-                  >
-                    {item.label}
-                  </Link>
-                  {editMode && (
-                    <EditableText
-                      label={`Footer Link ${idx + 1} Label`}
-                      value={item.label}
-                      onSave={(val) =>
-                        updateContentField('footer', ['navLinks', idx, 'label'], val)
-                      }
-                    >
-                      <span
-                        className="inline-flex items-center justify-center w-4 h-4 rounded-pill bg-board-type/15 text-board-type hover:bg-warm hover:text-obsidian text-[9px] font-bold transition-colors"
-                        title={`Rename "${item.label}"`}
-                      >
-                        ✎
-                      </span>
-                    </EditableText>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-10">
 
           <div>
             <h3 className="text-sm font-medium text-board-type/60 mb-4">

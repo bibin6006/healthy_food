@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useCallback } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import ImageSequenceCanvas from './ImageSequenceCanvas';
 import { useImageSequence } from '../hooks/useImageSequence';
@@ -7,7 +7,6 @@ import EditableText from './EditableText';
 import {
   FINAL_FRAME_URL,
   HERO_FRAME_URL,
-  SEQUENCE_CHAPTERS,
   TOTAL_FRAMES,
 } from '../config/frameSequence';
 
@@ -91,11 +90,8 @@ export default function ScrollAnimationSection() {
   const overlayRef = useRef(null);
   const progressBarRef = useRef(null);
   const scrollHintRef = useRef(null);
-  const chapterWrapRef = useRef(null);
   const targetFrameRef = useRef(0);
   const frameIndexRef = useRef(0);
-  const [activeChapterIdx, setActiveChapterIdx] = useState(0);
-  const activeChapterRef = useRef(0);
 
   const [reducedMotion, setReducedMotion] = useState(() =>
     typeof window !== 'undefined'
@@ -128,7 +124,7 @@ export default function ScrollAnimationSection() {
 
     let rafId = null;
 
-    const applyVisualProgress = (p, currentRenderedFrame) => {
+    const applyVisualProgress = (p) => {
       const bar = progressBarRef.current;
       if (bar) {
         bar.style.transform = `scaleX(${p.toFixed(4)})`;
@@ -147,28 +143,6 @@ export default function ScrollAnimationSection() {
         el.style.opacity = fade.toFixed(3);
         el.style.transform = `translate3d(0, ${((1 - fade) * -24).toFixed(1)}px, 0)`;
         el.style.pointerEvents = fade > 0.15 ? 'auto' : 'none';
-      }
-
-      // Interactive chapter bar + caption smoothly fade in after hero overlay exits (0.10 -> 0.80)
-      const chapEl = chapterWrapRef.current;
-      if (chapEl) {
-        const enter = Math.max(0, Math.min(1, (p - 0.10) / 0.08));
-        const exit = p > 0.78 ? Math.max(0, 1 - (p - 0.78) / 0.10) : 1;
-        const opacity = enter * exit;
-        chapEl.style.opacity = opacity.toFixed(3);
-        chapEl.style.pointerEvents = opacity > 0.2 ? 'auto' : 'none';
-      }
-
-      // Sync active chapter index based on nearest chapter frame
-      let bestIdx = 0;
-      for (let i = 0; i < SEQUENCE_CHAPTERS.length; i += 1) {
-        if (currentRenderedFrame >= SEQUENCE_CHAPTERS[i].frame - 8) {
-          bestIdx = i;
-        }
-      }
-      if (bestIdx !== activeChapterRef.current) {
-        activeChapterRef.current = bestIdx;
-        setActiveChapterIdx(bestIdx);
       }
 
       const wrap = canvasWrapRef.current;
@@ -217,7 +191,7 @@ export default function ScrollAnimationSection() {
         Math.max(0, Math.round(frameIndexRef.current))
       );
       canvasApiRef.current?.render(rounded);
-      applyVisualProgress(p, rounded);
+      applyVisualProgress(p);
 
       if (Math.abs(targetFrameRef.current - frameIndexRef.current) >= 0.15) {
         rafId = window.requestAnimationFrame(tick);
@@ -241,18 +215,9 @@ export default function ScrollAnimationSection() {
     };
   }, [disableScrollScrub]);
 
-  const scrollToFrame = useCallback((frameNum) => {
-    const track = trackRef.current;
-    if (!track) return;
-    const totalScrollable = Math.max(1, track.offsetHeight - window.innerHeight);
-    const frameProgress = Math.max(0, Math.min(1, frameNum / (TOTAL_FRAMES - 1)));
-    const p = frameProgress * 0.80;
-    const targetY = track.offsetTop + p * totalScrollable;
-    window.scrollTo({ top: targetY, behavior: 'smooth' });
-  }, []);
-
   const handleScrollExplore = () => {
-    scrollToFrame(SEQUENCE_CHAPTERS[1]?.frame ?? 44);
+    const target = Math.min(window.innerHeight * 0.9, 760);
+    window.scrollTo({ top: target, behavior: 'smooth' });
   };
 
   if (disableScrollScrub) {
@@ -279,8 +244,6 @@ export default function ScrollAnimationSection() {
       </section>
     );
   }
-
-  const activeChapter = SEQUENCE_CHAPTERS[activeChapterIdx] || SEQUENCE_CHAPTERS[0];
 
   return (
     <section
@@ -332,54 +295,6 @@ export default function ScrollAnimationSection() {
           className="absolute inset-x-0 top-0 z-10 max-w-7xl mx-auto px-3.5 sm:px-8 pt-20 sm:pt-24 will-change-transform"
         >
           <HeroOverlayContent />
-        </div>
-
-        {/* Interactive Scroll-Synced Chapter Navigation & Caption (fills mobile/desktop scroll experience) */}
-        <div
-          ref={chapterWrapRef}
-          style={{ opacity: 0, pointerEvents: 'none' }}
-          className="absolute inset-x-0 top-20 bottom-[74px] sm:bottom-6 z-10 flex flex-col justify-between px-3.5 sm:px-8 pointer-events-none transition-opacity duration-200"
-        >
-          {/* Top tappable chapter pills */}
-          <div className="max-w-3xl mx-auto w-full flex items-center justify-center">
-            <div className="pointer-events-auto inline-flex items-center gap-1 sm:gap-1.5 p-1 rounded-pill bg-card/85 backdrop-blur-md border border-rule shadow-card overflow-x-auto no-scrollbar max-w-full">
-              {SEQUENCE_CHAPTERS.map((ch, idx) => {
-                const isActive = idx === activeChapterIdx;
-                return (
-                  <button
-                    key={ch.id}
-                    type="button"
-                    onClick={() => scrollToFrame(ch.frame)}
-                    className={`shrink-0 px-2.5 sm:px-3.5 py-1.5 rounded-pill text-[11px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap min-h-[34px] ${
-                      isActive
-                        ? 'bg-primary text-accent-ink shadow-xs'
-                        : 'text-ink-2 hover:text-primary hover:bg-paper-2/70'
-                    }`}
-                  >
-                    <span className="fig-mono mr-1 opacity-75">{ch.number}</span>
-                    <span className="hidden xs:inline sm:inline">{ch.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Bottom live chapter story card */}
-          <div className="max-w-md sm:max-w-lg mx-auto w-full pointer-events-auto">
-            <div className="bg-card/85 backdrop-blur-md border border-card/90 rounded-card px-4 py-3.5 sm:px-6 sm:py-4 shadow-card text-center">
-              <div className="inline-flex items-center gap-2 text-[11px] font-semibold text-primary uppercase tracking-wider mb-1">
-                <span className="fig-mono">{activeChapter.number}</span>
-                <span>·</span>
-                <span>{activeChapter.label}</span>
-              </div>
-              <h2 className="font-display font-bold text-ink text-base sm:text-xl leading-snug mx-auto">
-                {activeChapter.headline}
-              </h2>
-              <p className="text-ink-2 text-xs sm:text-sm mt-1 leading-relaxed">
-                {activeChapter.description}
-              </p>
-            </div>
-          </div>
         </div>
 
         {/* Initial Scroll Cue Pill */}
